@@ -509,7 +509,7 @@ This figure is computed from Lennard-Jones argon as it is drawn. Run its [code](
 - The curve of a barrier is a cubic through the energies of the images, with slopes from their forces. Between images it is interpolated, so add images or use a climbing image if the saddle point may lie there.
 - For phase diagrams, pass the entries of `matlib.atomistic.phase` to `matlib.thermo.plot`. `matlib.mechanics.plot` draws how elastic constants depend on direction.
 
-See the [figure guide](../plot/) for file formats, page sizes and fonts.
+See the [figure guide](https://ks250206.github.io/shiki-ext/en/guide/plot/) for file formats, page sizes and fonts.
 
 ## Connect a calculator
 

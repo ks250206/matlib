@@ -72,7 +72,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 }
 ```
 
-Redirect `println(svg)` via `shiki run > figure.svg` to save a vector SVG ready for browsers or journal submission. See the [Plotting guide](../plot/) and [plot API reference](https://ks250206.github.io/shiki-ext/en/reference/plot/) for journal presets, secondary axes, box/violin plots, 2D contours and PDF/EPS/PNG export.
+Redirect `println(svg)` via `shiki run > figure.svg` to save a vector SVG ready for browsers or journal submission. See the [Plotting guide](https://ks250206.github.io/shiki-ext/en/guide/plot/) and [plot API reference](https://ks250206.github.io/shiki-ext/en/reference/plot/) for journal presets, secondary axes, box/violin plots, 2D contours and PDF/EPS/PNG export.
 
 ## 4. Choose a package by goal
 
@@ -84,4 +84,4 @@ For general numerical work alone, import the Shiki standard library directly (`s
 | Relaxation, MD, EOS, elasticity, phonons, NEB, alloy CE/MC | `matlib.atomistic` | [Atomistic simulation](../atomistic/) | [matlib.atomistic](../../reference/matlib/atomistic/) |
 | TDB equilibrium, binary/ternary phase diagrams, Scheil solidification | `matlib.calphad` | [Phase diagrams](../calphad/) | [matlib.calphad](../../reference/matlib/calphad/) |
 | 2D spinodal decomposition, grain growth, dendritic solidification | `matlib.phasefield` | [Phase-field](../phasefield/) | [matlib.phasefield](../../reference/matlib/phasefield/) |
-| Publication figures, general 1D/2D charts, PDF/EPS/PNG export | `plot` | [Plotting](../plot/) | [plot](https://ks250206.github.io/shiki-ext/en/reference/plot/) |
+| Publication figures, general 1D/2D charts, PDF/EPS/PNG export | `plot` | [Plotting](https://ks250206.github.io/shiki-ext/en/guide/plot/) | [plot](https://ks250206.github.io/shiki-ext/en/reference/plot/) |

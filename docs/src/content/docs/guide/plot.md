@@ -4,6 +4,8 @@ title: 材料データを図にする
 
 汎用の作図とファイル出力は [plot ガイド](https://ks250206.github.io/shiki-ext/guide/plot/) を参照してください。図の再生成コマンドは [shiki-ext](https://github.com/ks250206/shiki-ext) のルートで実行します。
 
+自分のアプリで試す場合は、[導入手順](../start/) に沿って `matlib` と `plot` を追加してください。
+
 ## moonMatlib の図を再現する
 
 [作例のコードと数値の出典](https://github.com/ks250206/shiki-ext/tree/main/manual) に従い、3図を 183 mm 幅で組版しました。すべて合成データです。XRD、XPS、EXAFS、XRR、EIS、ラマンは描画を比較するために参照例の数値を固定し、残りの6パネルは式で計算しています。EXAFS は参照コード 0aaf477 の振幅を採用しており、旧掲載図と縦軸の値が異なります。
@@ -22,7 +24,7 @@ shiki run manual -- characterization_suite > render/work/suite.svg
 
 ## 回折幅から描く
 
-リポジトリのルートで実行します。
+[shiki-ext](https://github.com/ks250206/shiki-ext) のルートで実行します。
 
 ```sh
 shiki run examples > wh.svg

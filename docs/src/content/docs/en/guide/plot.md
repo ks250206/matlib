@@ -4,6 +4,8 @@ title: Materials plots
 
 See the [plot guide](https://ks250206.github.io/shiki-ext/en/guide/plot/) for general plotting and export. Run the gallery commands in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
+To run the examples in your own app, follow the [setup instructions](../start/) for both `matlib` and `plot`.
+
 ## Reproduce the moonMatlib figures
 
 The [examples and data sources](https://github.com/ks250206/shiki-ext/tree/main/manual) use 183 mm pages and synthetic data. The XRD, XPS, EXAFS, XRR, EIS and Raman panels reuse reference fit samples to isolate rendering. The other six panels are calculated in Shiki. The EXAFS amplitude follows commit 0aaf477 and differs from the older manual image.
@@ -22,7 +24,7 @@ shiki run manual -- characterization_suite > render/work/suite.svg
 
 ## Diffraction
 
-Run `shiki run examples > wh.svg` from the repository root.
+Run `shiki run examples > wh.svg` from the root of [shiki-ext](https://github.com/ks250206/shiki-ext).
 ```shiki title="examples/src/main.shiki"
 import matlib.xrd
 import matlib.xrd.plot as diffraction

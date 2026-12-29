@@ -72,7 +72,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 }
 ```
 
-`println(svg)` の出力を `shiki run > figure.svg` で保存すれば、そのままブラウザや論文誌へ入稿できるベクター図になります。詳しい作図機能（主要論文誌プリセット、第 2 軸、箱ひげ・バイオリン、等高線、PDF/PNG 変換）は [作図ガイド](../plot/) と [plot API リファレンス](https://ks250206.github.io/shiki-ext/reference/plot/) をご覧ください。
+`println(svg)` の出力を `shiki run > figure.svg` で保存すれば、そのままブラウザや論文誌へ入稿できるベクター図になります。詳しい作図機能（主要論文誌プリセット、第 2 軸、箱ひげ・バイオリン、等高線、PDF/PNG 変換）は [作図ガイド](https://ks250206.github.io/shiki-ext/guide/plot/) と [plot API リファレンス](https://ks250206.github.io/shiki-ext/reference/plot/) をご覧ください。
 
 ## 4. 目的からパッケージを選ぶ
 
@@ -84,4 +84,4 @@ fn main() -> Result[Unit, String] effects { Console } {
 | 構造緩和・MD・EOS・弾性定数・フォノン・NEB・合金 CE/MC | `matlib.atomistic` | [原子シミュレーション](../atomistic/) | [matlib.atomistic](../../reference/matlib/atomistic/) |
 | TDB 熱力学データベースからの平衡・2 元/3 元状態図・Scheil 凝固 | `matlib.calphad` | [状態図と凝固](../calphad/) | [matlib.calphad](../../reference/matlib/calphad/) |
 | スピノーダル分解・粒成長・デンドライト凝固（2D フェーズフィールド） | `matlib.phasefield` | [組織の形成](../phasefield/) | [matlib.phasefield](../../reference/matlib/phasefield/) |
-| 論文品質の汎用グラフ・2D 場・カラーマップ・PDF/EPS/PNG 出力 | `plot` | [作図](../plot/) | [plot](https://ks250206.github.io/shiki-ext/reference/plot/) |
+| 論文品質の汎用グラフ・2D 場・カラーマップ・PDF/EPS/PNG 出力 | `plot` | [作図](https://ks250206.github.io/shiki-ext/guide/plot/) | [plot](https://ks250206.github.io/shiki-ext/reference/plot/) |

@@ -509,7 +509,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 - 障壁の曲線は、各像のエネルギーと、力から求めた傾きを通る 3 次式です。計算していない所の値は補間なので、像の間に鞍点がありそうなら像を増やすか、climbing image を使います。
 - 相図は `matlib.atomistic.phase` で変換した項目を `matlib.thermo.plot` に渡します。弾性定数の方位依存性は `matlib.mechanics.plot` で描きます。
 
-ファイルへの変換と、投稿先の寸法や書体は[図のガイド](../plot/)を参照してください。
+ファイルへの変換と、投稿先の寸法や書体は[図のガイド](https://ks250206.github.io/shiki-ext/guide/plot/)を参照してください。
 
 ## 計算器をつなぐ
 
