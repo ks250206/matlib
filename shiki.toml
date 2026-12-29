@@ -1,0 +1,8 @@
+[package]
+name = "matlib"
+version = "0.1.0"
+edition = "2026"
+license = "MIT"
+
+[dependencies]
+plot = { git = "https://github.com/ks250206/shiki-ext.git", rev = "2706d8481b64353dbedae9495392818fda92e801", subdir = "plot" }
