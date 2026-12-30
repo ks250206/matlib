@@ -13,7 +13,7 @@ pub enum StepKind {
 }
 
 /// Time-ordered battery cycler data point with optional cell temperature.
-/// Sign convention follows `matlib.battery`: positive current discharges the cell,
+/// Sign convention follows `zairyo.battery`: positive current discharges the cell,
 /// negative current charges the cell.
 pub struct TracePoint {
   pub time_s: F64,
@@ -170,7 +170,7 @@ pub fn parse_cycler_table(text: String, delimiter: String, time_col: Int, curren
 }
 
 /// Parse a BioLogic EC-Lab `.mpt` tab-delimited export (`time/s`, `Ewe/V`, `<I>/mA` or `I/mA`).
-/// Automatically converts EC-Lab positive-charge mA into `matlib.battery` positive-discharge A.
+/// Automatically converts EC-Lab positive-charge mA into `zairyo.battery` positive-discharge A.
 pub fn parse_biologic_mpt(text: String) -> Result[Array[TracePoint], String] {
   let lines = text.replace("\r\n", "\n").split("\n")
   let mut header_idx = -1

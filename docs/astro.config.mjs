@@ -8,7 +8,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     starlight({
-      title: 'Matlib',
+      title: 'Zairyo',
       defaultLocale: 'root',
       routeMiddleware: './src/route-middleware.ts',
       components: { LanguageSelect: './src/LanguageSelect.astro' },
@@ -16,7 +16,7 @@ export default defineConfig({
         root: { label: '日本語', lang: 'ja' },
         en: { label: 'English', lang: 'en' },
       },
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ks250206/matlib' }],
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ks250206/zairyo' }],
       customCss: ['./src/styles/theme.css'],
       expressiveCode: { shiki: { langs: [shiki] } },
       sidebar: [
@@ -24,7 +24,7 @@ export default defineConfig({
           items: ['guide/start', 'guide/materials', 'guide/battery', 'guide/atomistic', 'guide/calphad', 'guide/phasefield', 'guide/kinetics', 'guide/reliability', 'guide/texture', 'guide/pressure', 'guide/plot'] },
         { label: 'API リファレンス', translations: { en: 'API reference' },
           items: [
-            { label: 'matlib', collapsed: false, items: [{ autogenerate: { directory: 'reference/matlib', collapsed: true } }] },
+            { label: 'zairyo', collapsed: false, items: [{ autogenerate: { directory: 'reference/zairyo', collapsed: true } }] },
           ] },
       ],
     }),

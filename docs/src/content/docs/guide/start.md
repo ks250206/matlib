@@ -8,7 +8,7 @@ description: 使うパッケージだけを登録し、回折線の幅から結�
 ```sh
 shiki new demo
 cd demo
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## 1. 反射を 1 本使って計算する
@@ -16,7 +16,7 @@ shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
 `src/main.shiki` を次の内容に置き換えます。角度はすべて度（deg）です。ここでは Cu Kα₁ 線の波長 1.54056 Å、形状係数 0.9、ガウス型の装置幅補正を使います。
 
 ```shiki
-import matlib.xrd
+import zairyo.xrd
 
 fn main() -> Result[Unit, String] effects { Console } {
   let peak = xrd.Peak { two_theta_deg: 30.0, fwhm_deg: 0.25, instrument_deg: 0.10 }
@@ -55,7 +55,7 @@ API リファレンスやガイドのコードを読むうえで、最低限押�
 
 ## 3. 結果を図にする
 
-`import plot` を使う場合は、型を揃えるために Matlib と同じ Git リビジョンの `plot` を追加してください。
+`import plot` を使う場合は、型を揃えるために Zairyo と同じ Git リビジョンの `plot` を追加してください。
 
 ```sh
 shiki add plot --git https://github.com/ks250206/shiki-ext.git --rev 2706d8481b64353dbedae9495392818fda92e801 --subdir plot
@@ -80,8 +80,8 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 | やりたいこと | パッケージ / モジュール | ガイド | API リファレンス |
 | --- | --- | --- | --- |
-| XRD・XPS・EIS・ラマン・光学・結晶・熱力学・力学・顕微鏡・電池など | `matlib` | [材料モデル](../materials/) · [電池](../battery/) | [matlib](../../reference/matlib/) |
-| 構造緩和・MD・EOS・弾性定数・フォノン・NEB・合金 CE/MC | `matlib.atomistic` | [原子シミュレーション](../atomistic/) | [matlib.atomistic](../../reference/matlib/atomistic/) |
-| TDB 熱力学データベースからの平衡・2 元/3 元状態図・Scheil 凝固 | `matlib.calphad` | [状態図と凝固](../calphad/) | [matlib.calphad](../../reference/matlib/calphad/) |
-| スピノーダル分解・粒成長・デンドライト凝固（2D フェーズフィールド） | `matlib.phasefield` | [組織の形成](../phasefield/) | [matlib.phasefield](../../reference/matlib/phasefield/) |
+| XRD・XPS・EIS・ラマン・光学・結晶・熱力学・力学・顕微鏡・電池など | `zairyo` | [材料モデル](../materials/) · [電池](../battery/) | [zairyo](../../reference/zairyo/) |
+| 構造緩和・MD・EOS・弾性定数・フォノン・NEB・合金 CE/MC | `zairyo.atomistic` | [原子シミュレーション](../atomistic/) | [zairyo.atomistic](../../reference/zairyo/atomistic/) |
+| TDB 熱力学データベースからの平衡・2 元/3 元状態図・Scheil 凝固 | `zairyo.calphad` | [状態図と凝固](../calphad/) | [zairyo.calphad](../../reference/zairyo/calphad/) |
+| スピノーダル分解・粒成長・デンドライト凝固（2D フェーズフィールド） | `zairyo.phasefield` | [組織の形成](../phasefield/) | [zairyo.phasefield](../../reference/zairyo/phasefield/) |
 | 論文品質の汎用グラフ・2D 場・カラーマップ・PDF/EPS/PNG 出力 | `plot` | [作図](https://ks250206.github.io/shiki-ext/guide/plot/) | [plot](https://ks250206.github.io/shiki-ext/reference/plot/) |

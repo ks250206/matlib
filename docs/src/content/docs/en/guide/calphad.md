@@ -5,10 +5,10 @@ description: Compute equilibria, binary and ternary diagrams and Scheil solidifi
 
 Run the figure generation commands (`shiki run manual`) in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
-`matlib.calphad` reads a thermodynamic database (a TDB file), which gives the Gibbs energy of each phase over composition and temperature, and computes equilibria. No database is included. Pass the text of a file that you may use to `Database.parse`.
+`zairyo.calphad` reads a thermodynamic database (a TDB file), which gives the Gibbs energy of each phase over composition and temperature, and computes equilibria. No database is included. Pass the text of a file that you may use to `Database.parse`.
 
 ```sh
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## Equilibrium, diagram and solidification
@@ -16,8 +16,8 @@ shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
 This database is a made-up system.
 
 ```shiki
-import matlib.calphad
-import matlib.calphad.{Database, Invariant}
+import zairyo.calphad
+import zairyo.calphad.{Database, Invariant}
 
 // A made-up system. It does not describe a real alloy.
 const TDB: String = """

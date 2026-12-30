@@ -5,31 +5,31 @@ description: 充放電サイクル分割、GITT/PITT・イオン伝導度、劣�
 
 図の生成コマンド（`shiki run manual`）の実行場所は [shiki-ext](https://github.com/ks250206/shiki-ext) のルートです。
 
-`matlib.battery.*` と `matlib.eis` を使って、サイクラー生データの前処理から輸送特性・劣化診断・時間領域モデリング・第一原理連携・論文用作図までを一貫して実行できます。
+`zairyo.battery.*` と `zairyo.eis` を使って、サイクラー生データの前処理から輸送特性・劣化診断・時間領域モデリング・第一原理連携・論文用作図までを一貫して実行できます。
 
 <figure>
   <img src="../../battery_suite.svg" alt="充放電曲線、サイクル寿命とクーロン効率、dQ/dV ウォーターフォール、GITT 拡散係数、固体電解質アレニウスプロット、Ragone プロットの 6 パネル図" />
-  <figcaption><code>matlib.battery.plot</code> で生成した 6 パネル論文図（<code>shiki run manual -- battery_suite</code>）。</figcaption>
+  <figcaption><code>zairyo.battery.plot</code> で生成した 6 パネル論文図（<code>shiki run manual -- battery_suite</code>）。</figcaption>
 </figure>
 
 ## モジュール構成
 
 | モジュール | 主な機能 |
 | --- | --- |
-| `matlib.battery` | 時系列 `(t, I, V)` の厳密な充放電容量（Ah）・エネルギー（Wh）積分 |
-| `matlib.battery.cycling` | 汎用 CSV/TSV・Bio-Logic `.mpt` 読み込み、CC/CV/Rest 自動サイクル分割、正規化、レート特性、Peukert 則、Ragone |
-| `matlib.battery.transport` | 連続 GITT（平板/球状）・PITT（Cottrell/長時間）・DCIR/HPPC・イオン伝導度＆アレニウス・Bruce–Vincent 輸率・電子伝導度・CCD |
-| `matlib.battery.degradation` | 劣化モード分離（LLI / LAM_PE / LAM_NE）、容量維持率フィット＆80% EOL 予測、ニー点検出、カレンダー劣化 |
-| `matlib.battery.design` | 理論容量・N/P 比＆セルエネルギー密度設計、1RC/2RC ECM・パルス同定・EKF SOC 推定、SPM、Bernardi 熱モデル、第一原理凸包 OCV・ESW・Nernst–Einstein/Haven 比 |
-| `matlib.battery.plot` | 充放電曲線、2 軸サイクル寿命＆CE、dQ/dV ウォーターフォール、GITT 2 軸、上軸 °C 付きアレニウス、両対数 Ragone、レート特性パネル |
-| `matlib.eis` | 電池特化素子 `WarburgSpherical`（球状拡散）・`Gerischer`・`TransmissionLine`（多孔質電極 TLM）を含むインピーダンス計算と非線形フィット |
+| `zairyo.battery` | 時系列 `(t, I, V)` の厳密な充放電容量（Ah）・エネルギー（Wh）積分 |
+| `zairyo.battery.cycling` | 汎用 CSV/TSV・Bio-Logic `.mpt` 読み込み、CC/CV/Rest 自動サイクル分割、正規化、レート特性、Peukert 則、Ragone |
+| `zairyo.battery.transport` | 連続 GITT（平板/球状）・PITT（Cottrell/長時間）・DCIR/HPPC・イオン伝導度＆アレニウス・Bruce–Vincent 輸率・電子伝導度・CCD |
+| `zairyo.battery.degradation` | 劣化モード分離（LLI / LAM_PE / LAM_NE）、容量維持率フィット＆80% EOL 予測、ニー点検出、カレンダー劣化 |
+| `zairyo.battery.design` | 理論容量・N/P 比＆セルエネルギー密度設計、1RC/2RC ECM・パルス同定・EKF SOC 推定、SPM、Bernardi 熱モデル、第一原理凸包 OCV・ESW・Nernst–Einstein/Haven 比 |
+| `zairyo.battery.plot` | 充放電曲線、2 軸サイクル寿命＆CE、dQ/dV ウォーターフォール、GITT 2 軸、上軸 °C 付きアレニウス、両対数 Ragone、レート特性パネル |
+| `zairyo.eis` | 電池特化素子 `WarburgSpherical`（球状拡散）・`Gerischer`・`TransmissionLine`（多孔質電極 TLM）を含むインピーダンス計算と非線形フィット |
 
 ## サイクラーデータ分割と正規化
 
-`matlib.battery.cycling` は放電電流を正（充電を負）として扱います。Bio-Logic `.mpt` のように充電正の機器データは `parse_biologic_mpt` が自動で符号変換します。
+`zairyo.battery.cycling` は放電電流を正（充電を負）として扱います。Bio-Logic `.mpt` のように充電正の機器データは `parse_biologic_mpt` が自動で符号変換します。
 
 ```shiki
-import matlib.battery.cycling as cyc
+import zairyo.battery.cycling as cyc
 
 fn main() -> Result[Unit, String] effects { Console } {
   let csv = "t_s,I_mA,V_V\n0,-1000,3.4\n1800,-1000,4.2\n2100,-200,4.2\n2400,0,4.16\n2500,1000,4.1\n4200,1000,3.2\n"
@@ -47,10 +47,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 輸送特性・固体電解質アレニウス解析
 
-`matlib.battery.transport` で連続 GITT パルス列の化学拡散係数 D<sub>chem</sub>(SOC)、PITT、DCIR/HPPC、および固体電解質のイオン伝導度活性化エネルギー E<sub>a</sub> とリチウムイオン輸率 t<sub>Li<sup>+</sup></sub> を求められます。
+`zairyo.battery.transport` で連続 GITT パルス列の化学拡散係数 D<sub>chem</sub>(SOC)、PITT、DCIR/HPPC、および固体電解質のイオン伝導度活性化エネルギー E<sub>a</sub> とリチウムイオン輸率 t<sub>Li<sup>+</sup></sub> を求められます。
 
 ```shiki
-import matlib.battery.transport as tr
+import zairyo.battery.transport as tr
 
 fn main() -> Result[Unit, String] effects { Console } {
   let fit = tr.arrhenius_conductivity([
@@ -66,10 +66,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 劣化診断（LLI / LAM）とニー点・EOL 予測
 
-`matlib.battery.degradation` は正極・負極のハーフセル OCV からフルセル OCV を非線形フィットして LLI・LAM を定量化し、容量維持率カーブの線形／√N／べき乗フィットによる 80% EOL サイクル予測とニー点検出を行います。
+`zairyo.battery.degradation` は正極・負極のハーフセル OCV からフルセル OCV を非線形フィットして LLI・LAM を定量化し、容量維持率カーブの線形／√N／べき乗フィットによる 80% EOL サイクル予測とニー点検出を行います。
 
 ```shiki
-import matlib.battery.degradation as deg
+import zairyo.battery.degradation as deg
 
 fn main() -> Result[Unit, String] effects { Console } {
   let cycles = [50.0, 100.0, 200.0, 300.0, 400.0, 450.0, 500.0, 550.0, 600.0]
@@ -83,10 +83,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## セル設計・ECM/EKF・SPM・第一原理連携
 
-`matlib.battery.design` は組成式からの理論容量計算、N/P 比・E/C 比・セルレベル Wh/kg・Wh/L の設計、1RC/2RC 等価回路モデル（ECM）、拡張カルマンフィルタ（EKF）による SOC 推定、球状固体拡散＋Butler–Volmer 反応の簡易 Single Particle Model（SPM）、Bernardi 熱モデル、さらに第一原理計算からの凸包電圧プロファイルと電気化学的安定窓（ESW）までカバーします。
+`zairyo.battery.design` は組成式からの理論容量計算、N/P 比・E/C 比・セルレベル Wh/kg・Wh/L の設計、1RC/2RC 等価回路モデル（ECM）、拡張カルマンフィルタ（EKF）による SOC 推定、球状固体拡散＋Butler–Volmer 反応の簡易 Single Particle Model（SPM）、Bernardi 熱モデル、さらに第一原理計算からの凸包電圧プロファイルと電気化学的安定窓（ESW）までカバーします。
 
 ```shiki
-import matlib.battery.design as des
+import zairyo.battery.design as des
 
 fn main() -> Result[Unit, String] effects { Console } {
   let lfp = des.theoretical_capacity("LiFePO4", 1.0, 3.42, Some(3.6))?
@@ -98,10 +98,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 電池特化 EIS 素子
 
-`matlib.eis.Circuit` に多孔質電極の伝送線モデル `TransmissionLine(R_ion, R_ct, Q_dl, alpha)`、球状拡散 `WarburgSpherical(R_d, tau)`、拡散＋反応結合 `Gerischer(R_g, tau)` を備えており、`eis.simulate`・`eis.fit` で解析的にフィッティングできます。
+`zairyo.eis.Circuit` に多孔質電極の伝送線モデル `TransmissionLine(R_ion, R_ct, Q_dl, alpha)`、球状拡散 `WarburgSpherical(R_d, tau)`、拡散＋反応結合 `Gerischer(R_g, tau)` を備えており、`eis.simulate`・`eis.fit` で解析的にフィッティングできます。
 
 ```shiki
-import matlib.eis as eis
+import zairyo.eis as eis
 
 fn main() -> Result[Unit, String] effects { Console } {
   let tlm = eis.Circuit.Series(

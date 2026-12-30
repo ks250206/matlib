@@ -1,16 +1,16 @@
-# Matlib の設計と移行
+# Zairyo の設計と移行
 
-`matlib` の線形化したモデルは、予測値と残差を持つ `matlib.regression.Line` を返します。
+`zairyo` の線形化したモデルは、予測値と残差を持つ `zairyo.regression.Line` を返します。
 
 ## 原子シミュレーション
 
-`matlib.crystal.Structure` は対称性と占有率を持つ結晶学の型で、格子を長さと角度で表します。`matlib.atomistic.AtomicSystem` は明示した原子の直交座標を持ち、セルの向き、左手系、軸ごとの周期性、セルの外の座標をそのまま保ちます。`Structure` から `AtomicSystem` には変換できますが、逆向きの変換は情報を失うので用意しません。
+`zairyo.crystal.Structure` は対称性と占有率を持つ結晶学の型で、格子を長さと角度で表します。`zairyo.atomistic.AtomicSystem` は明示した原子の直交座標を持ち、セルの向き、左手系、軸ごとの周期性、セルの外の座標をそのまま保ちます。`Structure` から `AtomicSystem` には変換できますが、逆向きの変換は情報を失うので用意しません。
 
 - 状態、計算器、結果を分けます。`AtomicSystem` は速度、力、エネルギーを持ちません。
 - 緩和は状態と評価結果から次の状態を返す関数 `relax.advance` で進めます。計算器の効果や非同期処理は最適化器に入りません。分子動力学も、評価の前の `md.predict` と後の `md.correct` に分けます。温度や圧力の制御は、平均だけでなく揺らぎも正しい統計集団を与える方法に限ります。
 - 内部の単位は eV、Å、fs、amu です。応力は引張を正とします。
 - 計算器は求められた量を返せないとき、0 で埋めずに `CalculationError` を返します。
-- 作図は `matlib.atomistic.<分野>.plot` に置き、計算のモジュールは図に依存しません。ほかの `matlib` モジュールと同じく `plot.plate` のパネルを返し、相図と弾性の方位依存性は `matlib.thermo.plot` / `matlib.mechanics.plot` の図を使います。
+- 作図は `zairyo.atomistic.<分野>.plot` に置き、計算のモジュールは図に依存しません。ほかの `zairyo` モジュールと同じく `plot.plate` のパネルを返し、相図と弾性の方位依存性は `zairyo.thermo.plot` / `zairyo.mechanics.plot` の図を使います。
 - 実行時に Python を使いません。式の外の計算器は、プロセス、通信、C ABI、WIT で接続します。
 - ASE（LGPL）のコードは取り込みません。文献と公開された書式の仕様から実装します。
 
@@ -18,9 +18,9 @@
 
 ## 熱力学、組織、評価のモジュール
 
-`matlib` の `calphad`、`phasefield`、`kinetics`、`reliability`、`texture`、`pressure`、`optimade`、`atomistic.electronic`、`atomistic.alloy` は、次の方針で作ります。
+`zairyo` の `calphad`、`phasefield`、`kinetics`、`reliability`、`texture`、`pressure`、`optimade`、`atomistic.electronic`、`atomistic.alloy` は、次の方針で作ります。
 
-- 互いに import しません。たとえば析出の計算は、溶解度を温度の関数として受け取ります。値の出所は、表、`matlib.calphad`、測定のどれでもかまいません。
+- 互いに import しません。たとえば析出の計算は、溶解度を温度の関数として受け取ります。値の出所は、表、`zairyo.calphad`、測定のどれでもかまいません。
 - 熱力学データベースや測定データを同梱しません。配布の条件がまちまちなので、利用者が用意したものを読みます。圧力の目盛りのように文献の定数を持つ場合は、出典と適用範囲をコードに書き、範囲の外はエラーにします。
 - 対応しないモデルや形式は、近い式で置き換えずにエラーにします。計算に使わない項目を読み飛ばすときは、一覧を返します。
 - ファイルを読む関数は文字列を受け取ります。ファイルと通信の許可は、呼び出す側が決めます。
@@ -35,13 +35,13 @@
 
 | 旧 import | 変更先 | データの作成例 |
 | --- | --- | --- |
-| `std.crystal` | `matlib.crystal` | `crystal.from_cif(text)?` |
-| `std.spectroscopy` | `matlib.spectroscopy` | `spectroscopy.atomic_mass("Fe")` |
-| `std.eis` | `matlib.eis` | `eis.Circuit.R(Quantity[F64, Ohm](5.0))` |
-| `std.xps` | `matlib.xps` | `xps.Spectrum.try_from(energy, counts, "C 1s")?` |
-| `std.battery` | `matlib.battery` | `battery.integrate(samples)?` |
+| `std.crystal` | `zairyo.crystal` | `crystal.from_cif(text)?` |
+| `std.spectroscopy` | `zairyo.spectroscopy` | `spectroscopy.atomic_mass("Fe")` |
+| `std.eis` | `zairyo.eis` | `eis.Circuit.R(Quantity[F64, Ohm](5.0))` |
+| `std.xps` | `zairyo.xps` | `xps.Spectrum.try_from(energy, counts, "C 1s")?` |
+| `std.battery` | `zairyo.battery` | `battery.integrate(samples)?` |
 
-`Structure`、`Circuit`、分野別の `Spectrum` はこのパッケージが所有します。データを作る箇所と渡す箇所を一緒に移行してください。旧型との暗黙変換はありません。XPS のフィット図は `matlib.xps.plot.plot_fit` に移動しました。式本体の公開 API はこのリポジトリから変更しません。標準の材料モジュールと専用組み込みへの直接依存は `scripts/check.sh` で検査します。
+`Structure`、`Circuit`、分野別の `Spectrum` はこのパッケージが所有します。データを作る箇所と渡す箇所を一緒に移行してください。旧型との暗黙変換はありません。XPS のフィット図は `zairyo.xps.plot.plot_fit` に移動しました。式本体の公開 API はこのリポジトリから変更しません。標準の材料モジュールと専用組み込みへの直接依存は `scripts/check.sh` で検査します。
 
 ## 参照した版
 
@@ -53,7 +53,7 @@
 
 ## 結晶データと計算の境界
 
-`matlib.crystal` の 530 設定と 3,467 個の Wyckoff 位置は、`moonMatlib/crystal` の表を [scripts/settings.py](scripts/settings.py) で生成します。設定ごとに対称操作の数を検査します。Wyckoff データは spglib に由来します。再配布時は [BSD 3-Clause 表示](LICENSES/spglib.txt) を同梱してください。
+`zairyo.crystal` の 530 設定と 3,467 個の Wyckoff 位置は、`moonMatlib/crystal` の表を [scripts/settings.py](scripts/settings.py) で生成します。設定ごとに対称操作の数を検査します。Wyckoff データは spglib に由来します。再配布時は [BSD 3-Clause 表示](LICENSES/spglib.txt) を同梱してください。
 
 `Site` に化学種別の占有率と異方性変位を追加しました。従来の 5 引数の `Site.try_from` は `Site.single` に変更します。`Site.mixed` は同じ位置の複数成分を束ね、幾何の計算では 1 点、散乱振幅では各成分の占有率付きの和として扱います。独自の `CrystalPlotConfig` を組み立てる例は[材料ガイド](docs/src/content/docs/guide/materials.md#熱振動楕円体とサイト対称性)にあります。
 

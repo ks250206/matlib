@@ -5,10 +5,10 @@ description: 原子系と表面・界面の作成、エネルギーと力の計�
 
 図の生成コマンド（`shiki run manual`）の実行場所は [shiki-ext](https://github.com/ks250206/shiki-ext) のルートです。
 
-`matlib.atomistic` は明示した原子の並びを扱います。対称性や占有率を持つ結晶構造は `matlib.crystal` で読み、`AtomicSystem.from_structure` で原子に展開します。
+`zairyo.atomistic` は明示した原子の並びを扱います。対称性や占有率を持つ結晶構造は `zairyo.crystal` で読み、`AtomicSystem.from_structure` で原子に展開します。
 
 ```sh
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## 乱した結晶を戻す
@@ -17,8 +17,8 @@ fcc の超格子を作り、1 原子を 0.5 Å ずらしてから、Lennard-Jone
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -58,9 +58,9 @@ true
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.relax
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.relax
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -95,10 +95,10 @@ Some("126.02 Å³")
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
-import matlib.atomistic.elastic
-import matlib.atomistic.eos
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
+import zairyo.atomistic.elastic
+import zairyo.atomistic.eos
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -139,7 +139,7 @@ B, G (1 GPa) = 9.23, 3.86 GPa
 - 例の 1 GPa で 2 つの B が約 2% 違うのは、状態方程式が広い体積範囲への近似だからです。`elastic` の値は、その体積での応力の微分です。
 - `enthalpy_at` を原子数で割って相の間で比べると、静的な転移圧力を見積もれます。熱振動と零点振動は含みません。
 - `elastic.compute` には、あらかじめ緩和した構造を渡します。最後の引数に `Some((options, steps))` を渡すと、ひずんだセルの中で原子を緩和します。すべての原子が反転中心にある結晶では、`None` でも正確です。
-- 結果の `tensor` は `matlib.mechanics.ElasticTensor` で、多結晶の平均、方向ごとのヤング率、Debye 温度の計算に使えます。静水圧 P のもとでは応力・ひずみ係数を返します。立方晶では、エネルギーの 2 階微分 C に対して C11 − P、C12 + P、C44 − P で、力学的な安定性の判定に使う値です。
+- 結果の `tensor` は `zairyo.mechanics.ElasticTensor` で、多結晶の平均、方向ごとのヤング率、Debye 温度の計算に使えます。静水圧 P のもとでは応力・ひずみ係数を返します。立方晶では、エネルギーの 2 階微分 C に対して C11 − P、C12 + P、C44 − P で、力学的な安定性の判定に使う値です。
 - `asymmetry` は、等しいはずの成分の差の最大値です。大きい場合は、力の収束、ひずみの大きさ、k 点の網を見直します。
 
 `pw.x` のような外部の計算では、`eos.scaled` や `elastic.strained` の構造を `qe.write_input` で書き、実行後に `qe.read_output` で読んだ結果を `eos.fit` や `elastic.fit` に渡します。ダイヤモンド構造の Si（PBE、36 Ry）では、この方法で格子定数 5.469 Å、体積弾性率 88.4 GPa、C11 = 152.7、C12 = 56.2、C44 = 74.9 GPa になりました。内部の原子を緩和しない C44 は 99.7 GPa です。
@@ -150,10 +150,10 @@ B, G (1 GPa) = 9.23, 3.86 GPa
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
-import matlib.atomistic.eos
-import matlib.atomistic.phonon
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
+import zairyo.atomistic.eos
+import zairyo.atomistic.phonon
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -206,9 +206,9 @@ X: 1.317 1.317 1.892 THz
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.neb
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.neb
+import zairyo.atomistic.relax
 
 fn relaxed(model: LennardJones, s: AtomicSystem) -> Result[(AtomicSystem, F64), String] {
   let options = relax.Options { method: relax.Lbfgs(10), fmax: 0.0001, ..relax.options() }
@@ -258,14 +258,14 @@ barrier 66.2 meV
 
 ## 相の安定性
 
-`phase.entry` は、原子系と全エネルギーから `matlib.thermo` の `PhaseEntry` を作ります。次の例の Ar と Kr の間の引力は、化合物が安定になるように選んだ架空の値です。
+`phase.entry` は、原子系と全エネルギーから `zairyo.thermo` の `PhaseEntry` を作ります。次の例の Ar と Kr の間の引力は、化合物が安定になるように選んだ架空の値です。
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.thermo
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.phase
-import matlib.atomistic.relax
+import zairyo.thermo
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.phase
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.7
@@ -306,12 +306,12 @@ Ar3Kr: formation -2.08, above hull 0.00 meV/atom
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{UnitCell}
-import matlib.atomistic.alloy
-import matlib.atomistic.alloy.{Interactions, Parent, Sample, Supercell}
-import matlib.atomistic.alloy.monte_carlo
-import matlib.atomistic.alloy.monte_carlo.{Canonical, Model}
-import matlib.atomistic.alloy.sqs
+import zairyo.atomistic.{UnitCell}
+import zairyo.atomistic.alloy
+import zairyo.atomistic.alloy.{Interactions, Parent, Sample, Supercell}
+import zairyo.atomistic.alloy.monte_carlo
+import zairyo.atomistic.alloy.monte_carlo.{Canonical, Model}
+import zairyo.atomistic.alloy.sqs
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }
@@ -369,9 +369,9 @@ quasirandom: first pair 0.250, disorder 0.250
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.extxyz
-import matlib.atomistic.md
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.extxyz
+import zairyo.atomistic.md
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -418,11 +418,11 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.analysis.{Trajectory}
-import matlib.atomistic.extxyz.{Frame}
-import matlib.atomistic.md
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.analysis.{Trajectory}
+import zairyo.atomistic.extxyz.{Frame}
+import zairyo.atomistic.md
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -461,10 +461,10 @@ Some("0.1")
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.eos
-import matlib.atomistic.eos.plot as curve
-import matlib.atomistic.system.plot as view
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.eos
+import zairyo.atomistic.eos.plot as curve
+import zairyo.atomistic.system.plot as view
 import plot
 import plot.plate
 
@@ -507,7 +507,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 - 結合は距離だけで決めます。`Within` は全元素に同じ上限を、`Pairs` は元素の組ごとの上限を使います。
 - 虚数の振動数は 0 より下に描きます。
 - 障壁の曲線は、各像のエネルギーと、力から求めた傾きを通る 3 次式です。計算していない所の値は補間なので、像の間に鞍点がありそうなら像を増やすか、climbing image を使います。
-- 相図は `matlib.atomistic.phase` で変換した項目を `matlib.thermo.plot` に渡します。弾性定数の方位依存性は `matlib.mechanics.plot` で描きます。
+- 相図は `zairyo.atomistic.phase` で変換した項目を `zairyo.thermo.plot` に渡します。弾性定数の方位依存性は `zairyo.mechanics.plot` で描きます。
 
 ファイルへの変換と、投稿先の寸法や書体は[図のガイド](https://ks250206.github.io/shiki-ext/guide/plot/)を参照してください。
 
@@ -532,8 +532,8 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, UnitCell}
-import matlib.atomistic.qe
+import zairyo.atomistic.{AtomicSystem, UnitCell}
+import zairyo.atomistic.qe
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.715
@@ -599,9 +599,9 @@ K_POINTS automatic
 ```shiki
 import std.geometry.{Vec3}
 import std.math
-import matlib.atomistic.{UnitCell}
-import matlib.atomistic.electronic
-import matlib.atomistic.electronic.{Bands}
+import zairyo.atomistic.{UnitCell}
+import zairyo.atomistic.electronic
+import zairyo.atomistic.electronic.{Bands}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64) { x.to_fixed(3).unwrap_or("?") }
@@ -646,8 +646,8 @@ mass 0.477, exact 0.476
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, UnitCell}
-import matlib.atomistic.build
+import zairyo.atomistic.{AtomicSystem, UnitCell}
+import zairyo.atomistic.build
 
 fn fcc(symbol: String, a: F64) -> Result[AtomicSystem, String] {
   let h = 0.5 * a
@@ -694,7 +694,7 @@ short-range order -0.028
 `extxyz.read` は複数のフレームを、`poscar.read` は VASP 5 形式を読みます。どちらもセルの向き、左手系、セルの外の座標を変えません。extxyz は軸ごとの周期性、力、応力、エネルギーも保ち、解釈しない列と見出しを `columns` と `info` に残します。
 
 ```shiki
-import matlib.atomistic.extxyz
+import zairyo.atomistic.extxyz
 
 fn main() -> Result[Unit, String] effects { Console } {
   let text = "1\nLattice=\"0 3 0 -4 0 0 0 0 5\" Properties=species:S:1:pos:R:3:forces:R:3 energy=-1.5 pbc=\"T T F\"\nLi 0 0 7.5 0 0 0.25\n"
@@ -734,7 +734,7 @@ Li 0 0 7.5 0 0 0.25
 }
 ```
 
-毎ステップのプロセス起動と波動関数の初期化を避けたい場合は、`matlib.atomistic.ipi` を使って永続 TCP ソケット上で `pw.x --ipi` や LAMMPS（`fix ipi`）と連成できます。`ipi.IpiServer.listen("127.0.0.1:31415")` で待ち受け、`accept()` 後は `srv.evaluate(system, stress)` を `relax.minimize_lbfgsb_async` に渡して緩和ループをそのまま駆動できます。Å/Bohr・eV/Hartree・ビリアル/Cauchy 応力の換算はモジュール内で自動処理されます。
+毎ステップのプロセス起動と波動関数の初期化を避けたい場合は、`zairyo.atomistic.ipi` を使って永続 TCP ソケット上で `pw.x --ipi` や LAMMPS（`fix ipi`）と連成できます。`ipi.IpiServer.listen("127.0.0.1:31415")` で待ち受け、`accept()` 後は `srv.evaluate(system, stress)` を `relax.minimize_lbfgsb_async` に渡して緩和ループをそのまま駆動できます。Å/Bohr・eV/Hartree・ビリアル/Cauchy 応力の換算はモジュール内で自動処理されます。
 
 ```json title="policy.json（i-PI ローカル TCP 連成の例）"
 {
@@ -745,7 +745,7 @@ Li 0 0 7.5 0 0 0.25
 
 ## 機械学習原子間ポテンシャル（MLIP）の C ABI 接続
 
-Python ランタイムに依存せず Shiki から MLIP を高速評価するため、`matlib.atomistic.mlip` は平坦な C ABI v1（ヘッダ [`c/shiki_mlip.h`](https://github.com/ks250206/matlib/blob/main/c/shiki_mlip.h) と参照実装 `c/shiki_mlip_lj.c`）を定義しています。
+Python ランタイムに依存せず Shiki から MLIP を高速評価するため、`zairyo.atomistic.mlip` は平坦な C ABI v1（ヘッダ [`c/shiki_mlip.h`](https://github.com/ks250206/zairyo/blob/main/c/shiki_mlip.h) と参照実装 `c/shiki_mlip_lj.c`）を定義しています。
 
 ### 主要 MLIP バックエンドの比較と選定方針
 
@@ -758,14 +758,14 @@ Python ランタイムに依存せず Shiki から MLIP を高速評価するた
 | CHGNet | 周期表ほぼ全域（89 元素） | 対応 | 標準は PyTorch（要 TorchScript 変換） | BSD-3-Clause | TorchScript 化後に C++ ラッパ経由 |
 | MatterSim | 周期表ほぼ全域（89 元素） | 対応 | 標準は PyTorch（libtorch 変換が必要） | MIT | TorchScript 化後に C++ ラッパ経由 |
 
-どのモデルも入力（原子番号・座標・セル・周期性）と出力（エネルギー・力・応力）の組は共通であるため、`matlib` 側では特定の C++ フレームワークに固定せず、3 関数（`shiki_mlip_create` / `shiki_mlip_eval` / `shiki_mlip_free`）だけの C ABI v1 を標準化しました。共有ライブラリをコンパイルし、`mlip.c_policy_json` で生成した `c_functions` ポリシーを渡すと、`mlip.with_c_model` と `mlip.eval_c_handle` から `relax.minimize_lbfgsb_async` を直接駆動できます。Wasm/WIT コンポーネント連携時のメモリ・ステップ上限には `mlip.default_wit_budget()` を使えます。
+どのモデルも入力（原子番号・座標・セル・周期性）と出力（エネルギー・力・応力）の組は共通であるため、`zairyo` 側では特定の C++ フレームワークに固定せず、3 関数（`shiki_mlip_create` / `shiki_mlip_eval` / `shiki_mlip_free`）だけの C ABI v1 を標準化しました。共有ライブラリをコンパイルし、`mlip.c_policy_json` で生成した `c_functions` ポリシーを渡すと、`mlip.with_c_model` と `mlip.eval_c_handle` から `relax.minimize_lbfgsb_async` を直接駆動できます。Wasm/WIT コンポーネント連携時のメモリ・ステップ上限には `mlip.default_wit_budget()` を使えます。
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.ipi
-import matlib.atomistic.mlip
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.ipi
+import zairyo.atomistic.mlip
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let box = UnitCell.cubic(10.0)?
@@ -797,7 +797,7 @@ ipi atoms=2
 
 ## HDF5 軌跡・Phonopy 出力の直接読み込み
 
-`matlib.atomistic.hdf5` は Shiki 標準の `std.hdf5` を使い、Python や C の `libhdf5` なしで HDF5 ファイルを直接読み込みます。
+`zairyo.atomistic.hdf5` は Shiki 標準の `std.hdf5` を使い、Python や C の `libhdf5` なしで HDF5 ファイルを直接読み込みます。
 
 - `hdf5.read_h5md_frames(bytes, group)` — H5MD 形式の軌跡（`/particles/<group>/position/value`・`species`・`box`・`velocity`・`force`・`/observables/potential_energy/value`）を `Array[extxyz.Frame]` に変換します。
 - `hdf5.read_phonopy_mesh(bytes)` — Phonopy の `mesh.hdf5` を `phonon.Spectrum` に読み込み、そのまま状態密度や熱力学量（`thermal`）を計算できます。

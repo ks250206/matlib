@@ -3,15 +3,15 @@ title: Diffusion, transformations and precipitation
 description: Compute diffusion profiles, isothermal transformation and continuous cooling, and the nucleation, growth and coarsening of precipitates.
 ---
 
-`matlib.kinetics` follows the changes during a heat treatment in time. Activation energies are in J/mol and temperatures in K.
+`zairyo.kinetics` follows the changes during a heat treatment in time. Activation energies are in J/mol and temperatures in K.
 
 ## Diffusion and transformation
 
 ```shiki
-import matlib.kinetics.{Arrhenius}
-import matlib.kinetics.diffusion
-import matlib.kinetics.diffusion.{Closed, Held, Plate, Profile}
-import matlib.kinetics.transformation.{Transformation}
+import zairyo.kinetics.{Arrhenius}
+import zairyo.kinetics.diffusion
+import zairyo.kinetics.diffusion.{Closed, Held, Plate, Profile}
+import zairyo.kinetics.transformation.{Transformation}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }
@@ -56,9 +56,9 @@ numeric 0.5759
 This follows spherical precipitates in a dilute solution through nucleation, growth and coarsening together (the numerical model of Kampmann and Wagner), in SI units.
 
 ```shiki
-import matlib.kinetics.{Arrhenius}
-import matlib.kinetics.precipitation
-import matlib.kinetics.precipitation.{Alloy}
+import zairyo.kinetics.{Arrhenius}
+import zairyo.kinetics.precipitation
+import zairyo.kinetics.precipitation.{Alloy}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let law = Arrhenius.new(5.31e-4, 173000.0)?

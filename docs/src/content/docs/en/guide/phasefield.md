@@ -3,10 +3,10 @@ title: Simulate microstructures
 description: Phase-field simulation of spinodal decomposition, grain growth and solidification on a periodic grid in two dimensions.
 ---
 
-`matlib.phasefield` follows microstructures in time on a periodic grid in two dimensions. Any units of length, time and energy serve if they agree.
+`zairyo.phasefield` follows microstructures in time on a periodic grid in two dimensions. Any units of length, time and energy serve if they agree.
 
 ```sh
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## Phase separation
@@ -14,8 +14,8 @@ shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
 `Separation` works with a composition that is conserved (the Cahn–Hilliard equation).
 
 ```shiki
-import matlib.phasefield.{Grid, Separation}
-import matlib.phasefield.separation
+import zairyo.phasefield.{Grid, Separation}
+import zairyo.phasefield.separation
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64) { x.to_fixed(3).unwrap_or("?") }
@@ -46,7 +46,7 @@ t = 1000.000: mean 0.500, energy 104.293, wavelength 29.520
 ```
 
 - The mean composition stays the same and the total energy keeps falling. Check it with `total`, and raise the `stabilizer` of `Separation.new` or use finer steps if it rises.
-- Pass any free energy to `Separation.new` as functions. Convert molar values, such as those of [matlib.calphad](../calphad/), to values per volume first.
+- Pass any free energy to `Separation.new` as functions. Convert molar values, such as those of [zairyo.calphad](../calphad/), to values per volume first.
 - Choose the spacing so that at least five points lie across an interface. `interface` returns the energy and the width of a flat one.
 - Coarse steps stay stable but make the changes too slow. Double `steps` and check that the result stays the same.
 

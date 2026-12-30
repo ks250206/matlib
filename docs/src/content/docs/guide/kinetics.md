@@ -3,15 +3,15 @@ title: 拡散と相変態、析出を追う
 description: 拡散による濃度分布、等温変態と連続冷却、析出物の核生成と成長、粗大化を計算します。
 ---
 
-`matlib.kinetics` は、熱処理で進む変化を時間の関数として計算します。活性化エネルギーは J/mol、温度は K です。
+`zairyo.kinetics` は、熱処理で進む変化を時間の関数として計算します。活性化エネルギーは J/mol、温度は K です。
 
 ## 拡散と変態
 
 ```shiki
-import matlib.kinetics.{Arrhenius}
-import matlib.kinetics.diffusion
-import matlib.kinetics.diffusion.{Closed, Held, Plate, Profile}
-import matlib.kinetics.transformation.{Transformation}
+import zairyo.kinetics.{Arrhenius}
+import zairyo.kinetics.diffusion
+import zairyo.kinetics.diffusion.{Closed, Held, Plate, Profile}
+import zairyo.kinetics.transformation.{Transformation}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }
@@ -56,9 +56,9 @@ numeric 0.5759
 希薄な固溶体から球形の析出物が生じる過程を、核生成、成長、粗大化を分けずに追います（Kampmann–Wagner の数値モデル）。単位は SI です。
 
 ```shiki
-import matlib.kinetics.{Arrhenius}
-import matlib.kinetics.precipitation
-import matlib.kinetics.precipitation.{Alloy}
+import zairyo.kinetics.{Arrhenius}
+import zairyo.kinetics.precipitation
+import zairyo.kinetics.precipitation.{Alloy}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let law = Arrhenius.new(5.31e-4, 173000.0)?

@@ -5,10 +5,10 @@ description: Build atomic systems, surfaces and interfaces, compute energies and
 
 Run the figure generation commands (`shiki run manual`) in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
-`matlib.atomistic` works with explicit atoms. Read crystal structures with symmetry and occupancies through `matlib.crystal`, then expand them with `AtomicSystem.from_structure`.
+`zairyo.atomistic` works with explicit atoms. Read crystal structures with symmetry and occupancies through `zairyo.crystal`, then expand them with `AtomicSystem.from_structure`.
 
 ```sh
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## Relax a displaced crystal
@@ -17,8 +17,8 @@ This builds an fcc supercell, moves one atom by 0.5 Å and relaxes it with a Len
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -58,9 +58,9 @@ A structure has converged when the largest force on one atom over its free coord
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.relax
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.relax
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -95,10 +95,10 @@ Some("126.02 Å³")
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
-import matlib.atomistic.elastic
-import matlib.atomistic.eos
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
+import zairyo.atomistic.elastic
+import zairyo.atomistic.eos
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -139,7 +139,7 @@ B, G (1 GPa) = 9.23, 3.86 GPa
 - The two values of B at 1 GPa differ by about 2% because the equation of state approximates a wide range of volumes. `elastic` differentiates the stress at that volume.
 - Divide `enthalpy_at` by the number of atoms to compare phases and estimate a static transition pressure. Thermal and zero-point motion are not included.
 - Give `elastic.compute` a relaxed structure. With `Some((options, steps))` as the last argument, the atoms relax in each strained cell. `None` is also exact when every atom is a center of inversion.
-- The `tensor` is a `matlib.mechanics.ElasticTensor`, which gives polycrystal averages, directional moduli and a Debye temperature. At a hydrostatic pressure P it holds the stress-strain coefficients, which decide the mechanical stability. For a cubic crystal these are C11 − P, C12 + P and C44 − P in terms of the second derivatives C of the energy.
+- The `tensor` is a `zairyo.mechanics.ElasticTensor`, which gives polycrystal averages, directional moduli and a Debye temperature. At a hydrostatic pressure P it holds the stress-strain coefficients, which decide the mechanical stability. For a cubic crystal these are C11 − P, C12 + P and C44 − P in terms of the second derivatives C of the energy.
 - `asymmetry` is the largest difference between components that should be equal. If it is large, check the convergence of the forces, the size of the strain and the k point mesh.
 
 With an external program such as `pw.x`, write the structures of `eos.scaled` or `elastic.strained` with `qe.write_input`, and pass the results of `qe.read_output` to `eos.fit` or `elastic.fit`. For diamond-structure Si (PBE, 36 Ry) this gave a lattice parameter of 5.469 Å, a bulk modulus of 88.4 GPa, C11 = 152.7, C12 = 56.2 and C44 = 74.9 GPa. Without relaxing the atoms C44 is 99.7 GPa.
@@ -150,10 +150,10 @@ With an external program such as `pw.x`, write the structures of `eos.scaled` or
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
-import matlib.atomistic.eos
-import matlib.atomistic.phonon
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, CalculationError, LennardJones, UnitCell}
+import zairyo.atomistic.eos
+import zairyo.atomistic.phonon
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -206,9 +206,9 @@ With `pw.x`, compute the structures of `phonon.displaced`, six for each atom, an
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.neb
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.neb
+import zairyo.atomistic.relax
 
 fn relaxed(model: LennardJones, s: AtomicSystem) -> Result[(AtomicSystem, F64), String] {
   let options = relax.Options { method: relax.Lbfgs(10), fmax: 0.0001, ..relax.options() }
@@ -258,14 +258,14 @@ barrier 66.2 meV
 
 ## Stability of phases
 
-`phase.entry` makes a `PhaseEntry` of `matlib.thermo` from atoms and their total energy. The attraction between Ar and Kr in this example is made up so that compounds are stable.
+`phase.entry` makes a `PhaseEntry` of `zairyo.thermo` from atoms and their total energy. The attraction between Ar and Kr in this example is made up so that compounds are stable.
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.thermo
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.phase
-import matlib.atomistic.relax
+import zairyo.thermo
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.phase
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.7
@@ -306,12 +306,12 @@ Ar3Kr: formation -2.08, above hull 0.00 meV/atom
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{UnitCell}
-import matlib.atomistic.alloy
-import matlib.atomistic.alloy.{Interactions, Parent, Sample, Supercell}
-import matlib.atomistic.alloy.monte_carlo
-import matlib.atomistic.alloy.monte_carlo.{Canonical, Model}
-import matlib.atomistic.alloy.sqs
+import zairyo.atomistic.{UnitCell}
+import zairyo.atomistic.alloy
+import zairyo.atomistic.alloy.{Interactions, Parent, Sample, Supercell}
+import zairyo.atomistic.alloy.monte_carlo
+import zairyo.atomistic.alloy.monte_carlo.{Canonical, Model}
+import zairyo.atomistic.alloy.sqs
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }
@@ -369,9 +369,9 @@ quasirandom: first pair 0.250, disorder 0.250
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.extxyz
-import matlib.atomistic.md
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.extxyz
+import zairyo.atomistic.md
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -418,11 +418,11 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.analysis.{Trajectory}
-import matlib.atomistic.extxyz.{Frame}
-import matlib.atomistic.md
-import matlib.atomistic.units
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.analysis.{Trajectory}
+import zairyo.atomistic.extxyz.{Frame}
+import zairyo.atomistic.md
+import zairyo.atomistic.units
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.65
@@ -461,10 +461,10 @@ The `plot` module of each area turns results into figures for papers. Each funct
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.eos
-import matlib.atomistic.eos.plot as curve
-import matlib.atomistic.system.plot as view
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.eos
+import zairyo.atomistic.eos.plot as curve
+import zairyo.atomistic.system.plot as view
 import plot
 import plot.plate
 
@@ -507,7 +507,7 @@ This figure is computed from Lennard-Jones argon as it is drawn. Run its [code](
 - Bonds depend only on distance. `Within` has one limit for all elements, `Pairs` one for each pair of elements.
 - Imaginary frequencies are drawn below zero.
 - The curve of a barrier is a cubic through the energies of the images, with slopes from their forces. Between images it is interpolated, so add images or use a climbing image if the saddle point may lie there.
-- For phase diagrams, pass the entries of `matlib.atomistic.phase` to `matlib.thermo.plot`. `matlib.mechanics.plot` draws how elastic constants depend on direction.
+- For phase diagrams, pass the entries of `zairyo.atomistic.phase` to `zairyo.thermo.plot`. `zairyo.mechanics.plot` draws how elastic constants depend on direction.
 
 See the [figure guide](https://ks250206.github.io/shiki-ext/en/guide/plot/) for file formats, page sizes and fonts.
 
@@ -532,8 +532,8 @@ Wrap a calculator that uses a process or a network in an `async fn(AtomicSystem,
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, UnitCell}
-import matlib.atomistic.qe
+import zairyo.atomistic.{AtomicSystem, UnitCell}
+import zairyo.atomistic.qe
 
 fn main() -> Result[Unit, String] effects { Console } {
   let h = 2.715
@@ -599,9 +599,9 @@ Reading was checked with outputs of `pw.x` 6.7. See "Running Quantum ESPRESSO di
 ```shiki
 import std.geometry.{Vec3}
 import std.math
-import matlib.atomistic.{UnitCell}
-import matlib.atomistic.electronic
-import matlib.atomistic.electronic.{Bands}
+import zairyo.atomistic.{UnitCell}
+import zairyo.atomistic.electronic
+import zairyo.atomistic.electronic.{Bands}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64) { x.to_fixed(3).unwrap_or("?") }
@@ -646,8 +646,8 @@ Make vacancies, substitutions and interstitials with `remove`, `substitute` and 
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, UnitCell}
-import matlib.atomistic.build
+import zairyo.atomistic.{AtomicSystem, UnitCell}
+import zairyo.atomistic.build
 
 fn fcc(symbol: String, a: F64) -> Result[AtomicSystem, String] {
   let h = 0.5 * a
@@ -694,7 +694,7 @@ short-range order -0.028
 `extxyz.read` reads several frames and `poscar.read` reads the VASP 5 format. Neither changes the cell orientation, handedness or positions outside the cell. Extended XYZ also keeps the periodicity of each axis, forces, stress and energy. Columns and header entries that are not interpreted stay in `columns` and `info`.
 
 ```shiki
-import matlib.atomistic.extxyz
+import zairyo.atomistic.extxyz
 
 fn main() -> Result[Unit, String] effects { Console } {
   let text = "1\nLattice=\"0 3 0 -4 0 0 0 0 5\" Properties=species:S:1:pos:R:3:forces:R:3 energy=-1.5 pbc=\"T T F\"\nLi 0 0 7.5 0 0 0.25\n"
@@ -734,7 +734,7 @@ In addition to input/output parsing, `qe` provides `Runner`, `run_pw`, and `run_
 }
 ```
 
-To avoid restarting `pw.x` and re-initializing wavefunctions at every step, use `matlib.atomistic.ipi` to couple over a persistent TCP socket with `pw.x --ipi` or LAMMPS (`fix ipi`). Call `ipi.IpiServer.listen("127.0.0.1:31415")`, accept the client, and pass `srv.evaluate(system, stress)` directly into `relax.minimize_lbfgsb_async`. All unit conversions between Å/Bohr, eV/Hartree, and virial/Cauchy stress are handled automatically.
+To avoid restarting `pw.x` and re-initializing wavefunctions at every step, use `zairyo.atomistic.ipi` to couple over a persistent TCP socket with `pw.x --ipi` or LAMMPS (`fix ipi`). Call `ipi.IpiServer.listen("127.0.0.1:31415")`, accept the client, and pass `srv.evaluate(system, stress)` directly into `relax.minimize_lbfgsb_async`. All unit conversions between Å/Bohr, eV/Hartree, and virial/Cauchy stress are handled automatically.
 
 ```json title="policy.json (local i-PI TCP coupling)"
 {
@@ -745,7 +745,7 @@ To avoid restarting `pw.x` and re-initializing wavefunctions at every step, use 
 
 ## Machine-learning interatomic potentials (MLIP) via C ABI
 
-To evaluate MLIPs from Shiki without a Python runtime, `matlib.atomistic.mlip` defines a flat C ABI v1 ([`c/shiki_mlip.h`](https://github.com/ks250206/matlib/blob/main/c/shiki_mlip.h) with a zero-dependency reference library `c/shiki_mlip_lj.c`).
+To evaluate MLIPs from Shiki without a Python runtime, `zairyo.atomistic.mlip` defines a flat C ABI v1 ([`c/shiki_mlip.h`](https://github.com/ks250206/zairyo/blob/main/c/shiki_mlip.h) with a zero-dependency reference library `c/shiki_mlip_lj.c`).
 
 ### Comparison of MLIP backends and integration strategy
 
@@ -758,14 +758,14 @@ To evaluate MLIPs from Shiki without a Python runtime, `matlib.atomistic.mlip` d
 | CHGNet | Nearly full periodic table (89 elements) | Yes | PyTorch by default (needs TorchScript export) | BSD-3-Clause | TorchScript + C++ wrapper |
 | MatterSim | Nearly full periodic table (89 elements) | Yes | PyTorch by default (needs libtorch export) | MIT | TorchScript + C++ wrapper |
 
-Because every model shares the same inputs (atomic numbers, positions, cell, PBC) and outputs (energy, forces, stress), `matlib` standardizes a minimal three-function C ABI v1 (`shiki_mlip_create`, `shiki_mlip_eval`, `shiki_mlip_free`) rather than coupling to a single C++ runtime. Compile a shared library, generate its `c_functions` policy snippet with `mlip.c_policy_json`, and drive `relax.minimize_lbfgsb_async` directly through `mlip.with_c_model` and `mlip.eval_c_handle`. For Wasm/WIT component integration, `mlip.default_wit_budget()` provides memory and step limits.
+Because every model shares the same inputs (atomic numbers, positions, cell, PBC) and outputs (energy, forces, stress), `zairyo` standardizes a minimal three-function C ABI v1 (`shiki_mlip_create`, `shiki_mlip_eval`, `shiki_mlip_free`) rather than coupling to a single C++ runtime. Compile a shared library, generate its `c_functions` policy snippet with `mlip.c_policy_json`, and drive `relax.minimize_lbfgsb_async` directly through `mlip.with_c_model` and `mlip.eval_c_handle`. For Wasm/WIT component integration, `mlip.default_wit_budget()` provides memory and step limits.
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.atomistic.{AtomicSystem, LennardJones, UnitCell}
-import matlib.atomistic.ipi
-import matlib.atomistic.mlip
-import matlib.atomistic.relax
+import zairyo.atomistic.{AtomicSystem, LennardJones, UnitCell}
+import zairyo.atomistic.ipi
+import zairyo.atomistic.mlip
+import zairyo.atomistic.relax
 
 fn main() -> Result[Unit, String] effects { Console } {
   let box = UnitCell.cubic(10.0)?
@@ -797,7 +797,7 @@ ipi atoms=2
 
 ## Reading HDF5 trajectories and Phonopy outputs directly
 
-`matlib.atomistic.hdf5` uses Shiki's built-in `std.hdf5` to read HDF5 files directly without Python or C `libhdf5`:
+`zairyo.atomistic.hdf5` uses Shiki's built-in `std.hdf5` to read HDF5 files directly without Python or C `libhdf5`:
 
 - `hdf5.read_h5md_frames(bytes, group)` — loads H5MD trajectories (`/particles/<group>/position/value`, `species`, optional `box`, `velocity`, `force`, and `/observables/potential_energy/value`) into `Array[extxyz.Frame]`.
 - `hdf5.read_phonopy_mesh(bytes)` — loads Phonopy `mesh.hdf5` into `phonon.Spectrum` for DOS and harmonic thermodynamics (`thermal`).

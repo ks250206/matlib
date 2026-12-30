@@ -5,13 +5,13 @@ description: Estimate probabilities of failure and lives from measurements of st
 
 Run the figure generation commands (`shiki run manual`) in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
-`matlib.reliability` treats measurements of failure and life with statistics.
+`zairyo.reliability` treats measurements of failure and life with statistics.
 
 ```shiki
-import matlib.reliability
-import matlib.reliability.creep
-import matlib.reliability.fatigue
-import matlib.reliability.fatigue.{Goodman, Loading, Paris, PowerLaw}
+import zairyo.reliability
+import zairyo.reliability.creep
+import zairyo.reliability.fatigue
+import zairyo.reliability.fatigue.{Goodman, Loading, Paris, PowerLaw}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }

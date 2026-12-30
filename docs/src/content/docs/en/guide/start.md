@@ -1,6 +1,6 @@
 ---
 title: First calculation
-description: Install Matlib, estimate crystallite size from a diffraction peak, and learn the core Shiki types used across the API reference.
+description: Install Zairyo, estimate crystallite size from a diffraction peak, and learn the core Shiki types used across the API reference.
 ---
 
 Use the [Shiki CLI](https://ks250206.github.io/shiki-lang/en/guide/start/) version 0.14.0 or later.
@@ -8,7 +8,7 @@ Use the [Shiki CLI](https://ks250206.github.io/shiki-lang/en/guide/start/) versi
 ```sh
 shiki new demo
 cd demo
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## 1. Run a first materials calculation
@@ -16,7 +16,7 @@ shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
 Replace `src/main.shiki` with this example. Angles are in degrees. `cu_ka1()` defaults to wavelength 1.54056 Å, shape factor 0.9 and Gaussian instrument broadening correction.
 
 ```shiki
-import matlib.xrd
+import zairyo.xrd
 
 fn main() -> Result[Unit, String] effects { Console } {
   let peak = xrd.Peak { two_theta_deg: 30.0, fwhm_deg: 0.25, instrument_deg: 0.10 }
@@ -55,7 +55,7 @@ These core types appear throughout the guides and API reference:
 
 ## 3. Make your first publication plot
 
-For a direct `import plot`, use the same Git revision as Matlib.
+For a direct `import plot`, use the same Git revision as Zairyo.
 
 ```sh
 shiki add plot --git https://github.com/ks250206/shiki-ext.git --rev 2706d8481b64353dbedae9495392818fda92e801 --subdir plot
@@ -80,8 +80,8 @@ For general numerical work alone, import the Shiki standard library directly (`s
 
 | Goal | Package / Module | Guide | API reference |
 | --- | --- | --- | --- |
-| XRD, XPS, EIS, Raman, optics, crystals, thermo, mechanics, microscopy, batteries | `matlib` | [Materials analysis](../materials/) · [Batteries](../battery/) | [matlib](../../reference/matlib/) |
-| Relaxation, MD, EOS, elasticity, phonons, NEB, alloy CE/MC | `matlib.atomistic` | [Atomistic simulation](../atomistic/) | [matlib.atomistic](../../reference/matlib/atomistic/) |
-| TDB equilibrium, binary/ternary phase diagrams, Scheil solidification | `matlib.calphad` | [Phase diagrams](../calphad/) | [matlib.calphad](../../reference/matlib/calphad/) |
-| 2D spinodal decomposition, grain growth, dendritic solidification | `matlib.phasefield` | [Phase-field](../phasefield/) | [matlib.phasefield](../../reference/matlib/phasefield/) |
+| XRD, XPS, EIS, Raman, optics, crystals, thermo, mechanics, microscopy, batteries | `zairyo` | [Materials analysis](../materials/) · [Batteries](../battery/) | [zairyo](../../reference/zairyo/) |
+| Relaxation, MD, EOS, elasticity, phonons, NEB, alloy CE/MC | `zairyo.atomistic` | [Atomistic simulation](../atomistic/) | [zairyo.atomistic](../../reference/zairyo/atomistic/) |
+| TDB equilibrium, binary/ternary phase diagrams, Scheil solidification | `zairyo.calphad` | [Phase diagrams](../calphad/) | [zairyo.calphad](../../reference/zairyo/calphad/) |
+| 2D spinodal decomposition, grain growth, dendritic solidification | `zairyo.phasefield` | [Phase-field](../phasefield/) | [zairyo.phasefield](../../reference/zairyo/phasefield/) |
 | Publication figures, general 1D/2D charts, PDF/EPS/PNG export | `plot` | [Plotting](https://ks250206.github.io/shiki-ext/en/guide/plot/) | [plot](https://ks250206.github.io/shiki-ext/en/reference/plot/) |

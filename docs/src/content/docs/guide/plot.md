@@ -4,7 +4,7 @@ title: 材料データを図にする
 
 汎用の作図とファイル出力は [plot ガイド](https://ks250206.github.io/shiki-ext/guide/plot/) を参照してください。図の再生成コマンドは [shiki-ext](https://github.com/ks250206/shiki-ext) のルートで実行します。
 
-自分のアプリで試す場合は、[導入手順](../start/) に沿って `matlib` と `plot` を追加してください。
+自分のアプリで試す場合は、[導入手順](../start/) に沿って `zairyo` と `plot` を追加してください。
 
 ## moonMatlib の図を再現する
 
@@ -31,8 +31,8 @@ shiki run examples > wh.svg
 ```
 
 ```shiki title="examples/src/main.shiki"
-import matlib.xrd
-import matlib.xrd.plot as diffraction
+import zairyo.xrd
+import zairyo.xrd.plot as diffraction
 import plot
 
 fn main() -> Result[Unit, String] effects { Console } {
@@ -54,15 +54,15 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 図の縦軸は mrad、解析結果の配列は rad です。上段で直線に見えても、下段で残差の偏りを確認してください。図のデータは説明用です。
 
-`matlib.eis.plot` は Nyquist と Bode、`matlib.xps.plot` は高結合エネルギーを左側にしたスペクトルを返します。`optics`、`sorption`、`thermal`、`mechanics`、`electrochem`、`xafs` でも、各モジュールの下の `.plot` を読み込みます。[関数と引数](../../reference/matlib/)
+`zairyo.eis.plot` は Nyquist と Bode、`zairyo.xps.plot` は高結合エネルギーを左側にしたスペクトルを返します。`optics`、`sorption`、`thermal`、`mechanics`、`electrochem`、`xafs` でも、各モジュールの下の `.plot` を読み込みます。[関数と引数](../../reference/zairyo/)
 
 ## AFM の高さを描く
 
 2 つの突起と周期的な凹凸を持つ合成データです。96 × 64 画素の領域を 240 × 160 nm として表示します。下の線は 60 nm、右のカラーバーは高さです。
 
 ```shiki
-import matlib.afm
-import matlib.afm.plot as surface
+import zairyo.afm
+import zairyo.afm.plot as surface
 
 fn main() -> Result[Unit, String] effects { Console } {
   let mut z: Array[F64] = []
@@ -86,7 +86,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 実測値の読み込みには `afm.parse_gsf_bytes` または `afm.from_ascii_grid` を使えます。傾斜を除いた表面粗さを表示する場合は `afm.level_plane(im)?` を描画関数に渡します。
 
-SEM は `matlib.sem` の `SemImage.from_image_bytes` に画像と 1 画素の長さ（nm）を渡します。スケール表示などが写っていたら、しきい値処理の前に `exclude_bottom_bar` で切り取ります。`analyze_particles` は上下左右で接する画素を 1 粒子として数えます。`matlib.sem.plot.render_sem_svg` には、各粒子の重心と面積から等価円を重ねる設定があります。
+SEM は `zairyo.sem` の `SemImage.from_image_bytes` に画像と 1 画素の長さ（nm）を渡します。スケール表示などが写っていたら、しきい値処理の前に `exclude_bottom_bar` で切り取ります。`analyze_particles` は上下左右で接する画素を 1 粒子として数えます。`zairyo.sem.plot.render_sem_svg` には、各粒子の重心と面積から等価円を重ねる設定があります。
 
 両者は `plot.raster` を使い、画像を埋め込んだ SVG 文字列を返します。上の例をアプリの `src/main.shiki` に保存して `shiki run > surface.svg` で出力できます。
 
@@ -95,8 +95,8 @@ SEM は `matlib.sem` の `SemImage.from_image_bytes` に画像と 1 画素の長
 下は薄膜と基板の合成例です。横軸は面内、縦軸は面外の散乱ベクトル（2π を含む Å⁻¹）、色は強度の常用対数です。上側の鋭いピークが基板、下側の広いピークが薄膜です。`RsmPlotConfig` の `floor` は対数を取る前の下限です。実測値には `rsm_from_scans` を使います。測定点が届かない画素には 0 が入ります。
 
 ```shiki
-import matlib.xrd
-import matlib.xrd.plot as plots
+import zairyo.xrd
+import zairyo.xrd.plot as plots
 
 fn main() -> Result[Unit, String] effects { Console } {
   let sub = xrd.EpitaxialPeakSpec.from_lattice("Substrate", 3.905, 3.905, 1, 0, 3, 500.0, 90.0, 0.006, 0.012, 0.025, 0.01)?
@@ -115,25 +115,25 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 <img src="../../structure.svg" alt="体心立方鉄の単位胞。中心の鉄原子と最近接 8 原子の結合と配位領域" />
 
-`matlib.crystal.plot` で格子定数 2.866 Å の体心立方鉄を投影した例です。中心と頂点を 2.6 Å のしきい値で結び、`PolyhedronSpec` で配位領域を着色しています。表示範囲外の配位原子は含まれません。
+`zairyo.crystal.plot` で格子定数 2.866 Å の体心立方鉄を投影した例です。中心と頂点を 2.6 Å のしきい値で結び、`PolyhedronSpec` で配位領域を着色しています。表示範囲外の配位原子は含まれません。
 
 <img src="../../polar.svg" alt="立方晶の (001) 面内のヤング率。45 度の方向で大きい" />
 
-`matlib.mechanics.plot.render_elastic_polar_svg` で、立方晶の弾性定数を 243、146、116 GPa としたときの面内ヤング率を描きました。0° は [100]、90° は [010] です。
+`zairyo.mechanics.plot.render_elastic_polar_svg` で、立方晶の弾性定数を 243、146、116 GPa としたときの面内ヤング率を描きました。0° は [100]、90° は [010] です。
 
 <img src="../../ternary.svg" alt="Li、Fe、O と LiFeO₂ の仮想的な三元相図" />
 
-`matlib.thermo.plot.render_ternary_phase_svg` の説明用に、単体のエネルギーを 0、LiFeO₂ を −1 eV/atom とした 4 相だけの例です。実在する Li–Fe–O 系の安定領域を表すものではありません。
+`zairyo.thermo.plot.render_ternary_phase_svg` の説明用に、単体のエネルギーを 0、LiFeO₂ を −1 eV/atom とした 4 相だけの例です。実在する Li–Fe–O 系の安定領域を表すものではありません。
 
 ## 分野別の表示設定
 
 | 目的 | モジュール | 関数 |
 | --- | --- | --- |
-| 測定点とモデルを同じ縮尺の複素平面で比較する | `matlib.eis.plot` | `render_eis_nyquist_svg` |
-| ラマンの成分ごとの寄与を表示する | `matlib.raman.plot` | `render_raman_svg` |
-| 結合エネルギーの高い側を左にする | `matlib.xps.plot` | `plot_xps_svg` |
-| 回折パターンを上下にずらす | `matlib.xrd.plot` | `plot_xrd_stack_svg` |
-| 反射率に q の 4 乗を掛ける | `matlib.xrr.plot` | `render_xrr_svg` |
-| スポットの相対強度やウルフネットを表示する | `matlib.tem.plot` | `render_saed_svg`、`render_stereogram_svg` |
+| 測定点とモデルを同じ縮尺の複素平面で比較する | `zairyo.eis.plot` | `render_eis_nyquist_svg` |
+| ラマンの成分ごとの寄与を表示する | `zairyo.raman.plot` | `render_raman_svg` |
+| 結合エネルギーの高い側を左にする | `zairyo.xps.plot` | `plot_xps_svg` |
+| 回折パターンを上下にずらす | `zairyo.xrd.plot` | `plot_xrd_stack_svg` |
+| 反射率に q の 4 乗を掛ける | `zairyo.xrr.plot` | `render_xrr_svg` |
+| スポットの相対強度やウルフネットを表示する | `zairyo.tem.plot` | `render_saed_svg`、`render_stereogram_svg` |
 
 設定型の `default()` は Nature の 1 段幅です。XPS では成分曲線を最大 8 本表示します。系列の点数の上限は 65,536 です。XPS で `max_points` を小さくすると等間隔の間引きが入り、狭いピークを取りこぼす可能性があります。描画前に解析窓で切り出す方法もあります。

@@ -3,20 +3,20 @@ title: 材料モデルを選ぶ
 description: 回折、分光、熱分析、電気化学、吸着などのモデルと入力単位を確認します。
 ---
 
-`import matlib.xrd` のように分野を選びます。計算結果に含まれる `fit` の x と y は変換後の回帰座標です。測定値の単位と区別してください。
+`import zairyo.xrd` のように分野を選びます。計算結果に含まれる `fit` の x と y は変換後の回帰座標です。測定値の単位と区別してください。
 
 ## 回折と構造
 
 `xrd.williamson_hall` では横軸を 4 sin θ、縦軸を β cos θ とします。装置補正後の半値全幅 β は rad です。傾きが微小ひずみ、切片が Kλ/D です。幅が装置幅以下の線や、正でない切片はエラーになります。負の傾きはそのまま返すので、線幅や等方性の仮定を点検してください。[実行例と残差](../plot/)
 
-`matlib.crystal.from_cif` と `pattern` は230 空間群に対応します。`density_g_cm3` は対称操作で展開した原子の質量に占有率を掛け、単位胞体積で割ります。`composition.composition` は元素ごとの正の係数から原子分率、質量分率、式量と理想混合エントロピーを求めます。重複元素はあらかじめまとめます。
+`zairyo.crystal.from_cif` と `pattern` は230 空間群に対応します。`density_g_cm3` は対称操作で展開した原子の質量に占有率を掛け、単位胞体積で割ります。`composition.composition` は元素ごとの正の係数から原子分率、質量分率、式量と理想混合エントロピーを求めます。重複元素はあらかじめまとめます。
 
 ## 光学ギャップ
 
 直接許容遷移では (αE)²、間接許容遷移では √(αE) を E に対して回帰します。直線に近い部分だけを渡してください。次はギャップを 1.5 eV とした合成データです。
 
 ```shiki
-import matlib.optics
+import zairyo.optics
 
 fn main() -> Result[Unit, String] effects { Console } {
   let e = [2.0, 3.0, 4.0, 5.0]
@@ -52,14 +52,14 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 材料固有の型
 
-`Structure` は `matlib.crystal`、`Circuit` は `matlib.eis`、XPS とインピーダンスの `Spectrum` はそれぞれ `matlib.xps` と `matlib.eis` が定義します。旧 `std` モジュールから移るときは、値を作る側も同じ import に変えてください。電池測定は `matlib.battery`、共通の分光計算は `matlib.spectroscopy` にあります。
+`Structure` は `zairyo.crystal`、`Circuit` は `zairyo.eis`、XPS とインピーダンスの `Spectrum` はそれぞれ `zairyo.xps` と `zairyo.eis` が定義します。旧 `std` モジュールから移るときは、値を作る側も同じ import に変えてください。電池測定は `zairyo.battery`、共通の分光計算は `zairyo.spectroscopy` にあります。
 
 ## 相安定性
 
 純元素の参照相を含め、エネルギーは原子あたりの eV で指定します。次の仮想系では Li₃Si は Li と LiSi の混合物より 0.2 eV/atom 高くなります。判定の対象は登録した相の組み合わせに限られます。
 
 ```shiki
-import matlib.thermo
+import zairyo.thermo
 
 fn main() -> Result[Unit, String] effects { Console } {
   let li = thermo.PhaseEntry.new("Li", "Li", 0.0)?
@@ -77,7 +77,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 0.20 eV/atom
 ```
 
-`matlib.thermo.plot` の `binary_hull` は二元系の凸包、`pourbaix` は電位–pH 図と水の安定限界を描きます。[材料 API](../../reference/matlib/) では `thermo.phase`、`thermo.solution`、`thermo.aqueous` の定義を確認できます。
+`zairyo.thermo.plot` の `binary_hull` は二元系の凸包、`pourbaix` は電位–pH 図と水の安定限界を描きます。[材料 API](../../reference/zairyo/) では `thermo.phase`、`thermo.solution`、`thermo.aqueous` の定義を確認できます。
 
 ## 薄膜の逆解析
 
@@ -87,21 +87,21 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 回折パターン全体のフィット
 
-`xrd.PhaseSpec.new` に `matlib.crystal.Structure`、回折条件、ピーク形状とスケールを与えます。`simulate_pattern` は昇順の 2θ 軸上で積分強度を面積規格化したピークに配分します。`refine_rietveld` と `refine_multiphase_rietveld` が調整するのは各相のスケール、Chebyshev 背景係数、共通のゼロ点ずれです。格子定数、原子位置、ピーク形状は固定です。重みには観測強度の分散の逆数を渡します。`matlib.xrd.plot.rietveld` が観測値・計算値・残差を描きます。
+`xrd.PhaseSpec.new` に `zairyo.crystal.Structure`、回折条件、ピーク形状とスケールを与えます。`simulate_pattern` は昇順の 2θ 軸上で積分強度を面積規格化したピークに配分します。`refine_rietveld` と `refine_multiphase_rietveld` が調整するのは各相のスケール、Chebyshev 背景係数、共通のゼロ点ずれです。格子定数、原子位置、ピーク形状は固定です。重みには観測強度の分散の逆数を渡します。`zairyo.xrd.plot.rietveld` が観測値・計算値・残差を描きます。
 
 ## 電気化学と表面分析
 
-`matlib.eis` の `log_freq_grid` は Hz の物理量の配列を返します。`compute_drt` は緩和時間の対数に対して非負の分布を求めます。平滑化の強さと格子数を変えてピーク位置の安定性を確認してください。`kramers_kronig_check` の `is_valid` は平均絶対相対残差が指定した閾値以内という意味です。
+`zairyo.eis` の `log_freq_grid` は Hz の物理量の配列を返します。`compute_drt` は緩和時間の対数に対して非負の分布を求めます。平滑化の強さと格子数を変えてピーク位置の安定性を確認してください。`kramers_kronig_check` の `is_valid` は平均絶対相対残差が指定した閾値以内という意味です。
 
-`matlib.xps` で線源を指定すると、`lookup_orbital_rsf` が C 1s を 1 とした Scofield 感度係数を返します。Mg Kα 以外は Al Kα の値を使います。装置固有の値は `QuantificationInput` の `rsf_override` で指定してください。`quantify_atomic_percent` は透過率補正と運動エネルギーのべき乗による補正後に百分率へ換算します。指数 0 で後者を省略できます。
+`zairyo.xps` で線源を指定すると、`lookup_orbital_rsf` が C 1s を 1 とした Scofield 感度係数を返します。Mg Kα 以外は Al Kα の値を使います。装置固有の値は `QuantificationInput` の `rsf_override` で指定してください。`quantify_atomic_percent` は透過率補正と運動エネルギーのべき乗による補正後に百分率へ換算します。指数 0 で後者を省略できます。
 
 ## 電子線回折と方位
 
 六方格子で [100] と [010] がなす角度を求め、(100) と (010) の面法線がなす角度と比較します。実格子と逆格子で基底が異なるため、同じ指数でも角度が変わります。
 
 ```shiki
-import matlib.crystal
-import matlib.tem
+import zairyo.crystal
+import zairyo.tem
 
 fn main() -> Result[Unit, String] effects { Console } {
   let cell = crystal.Lattice.hexagonal(3.0, 5.0)?
@@ -118,14 +118,14 @@ fn main() -> Result[Unit, String] effects { Console } {
 60.0
 ```
 
-`tem.simulate_saed(structure, (0, 0, 1), tem.SaedConfig.default())` は 200 kV で [001] 方向から見た制限視野電子回折を計算します。逆格子ベクトルは 2π を含まない Å⁻¹、厚さは Å、強度は最強点を 100 とした相対値です。等方性温度因子と有限厚さを使った運動学的近似で、多重散乱は扱いません。`matlib.tem.plot.saed` は点の位置を描きます。
+`tem.simulate_saed(structure, (0, 0, 1), tem.SaedConfig.default())` は 200 kV で [001] 方向から見た制限視野電子回折を計算します。逆格子ベクトルは 2π を含まない Å⁻¹、厚さは Å、強度は最強点を 100 とした相対値です。等方性温度因子と有限厚さを使った運動学的近似で、多重散乱は扱いません。`zairyo.tem.plot.saed` は点の位置を描きます。
 
 ## 結晶弾性と引張試験
 
 等方体の体積弾性率を 100 GPa、せん断弾性率を 60 GPa として、ヤング率とポアソン比を求めます。
 
 ```shiki
-import matlib.mechanics
+import zairyo.mechanics
 
 fn main() -> Result[Unit, String] effects { Console } {
   let tensor = mechanics.ElasticTensor.isotropic(100.0, 60.0)?
@@ -160,7 +160,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 次は窒素の合成吸着データです。吸着量は mmol/g、横軸は相対圧です。`fit_bet` の最後の引数が `true` の場合は指定範囲内で Rouquerol の条件を満たす区間を探します。
 
 ```shiki
-import matlib.sorption
+import zairyo.sorption
 
 fn main() -> Result[Unit, String] effects { Console } {
   let p = [0.01, 0.03, 0.05, 0.08, 0.10, 0.15, 0.20, 0.25, 0.30]
@@ -190,10 +190,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## 材料探索
 
-左の列をコスト、右を強度とします。目的ごとに最小化（`false`）と最大化（`true`）を指定します。C は A より高価で強度も低いため、パレート前線から外れます。2 目的なら基準点を渡すと支配領域の面積も求められます。図には `matlib.discovery.plot.pareto` を使います。
+左の列をコスト、右を強度とします。目的ごとに最小化（`false`）と最大化（`true`）を指定します。C は A より高価で強度も低いため、パレート前線から外れます。2 目的なら基準点を渡すと支配領域の面積も求められます。図には `zairyo.discovery.plot.pareto` を使います。
 
 ```shiki
-import matlib.discovery
+import zairyo.discovery
 
 fn main() -> Result[Unit, String] effects { Console } {
   let y = [[1.0, 2.0], [2.0, 3.0], [3.0, 1.0]]
@@ -218,14 +218,14 @@ B
 
 XANES の標準物質の混合比には `fit_xanes_lcf` を使います。EXAFS は `extract_exafs` で低 R 成分を最小にする 3 次 B スプライン背景を差し引き、`forward_ft_exafs` で χ(k) を変換します。k は Å⁻¹、R は Å です。位相補正前のピーク位置は結合距離と一致しないことがあります。
 
-`fit_exafs_kspace` と `fit_exafs_rspace` は散乱経路ごとの配位数、距離、σ²、ΔE₀、第 3 キュムラントを選んで精密化できます。内蔵の散乱近似は探索用です。定量解析には `parse_feff_dat` で経路ごとの計算結果を読み、`ExafsShell.from_feff_table` でモデルを組み立ててください。フィットの収束と残差を確認し、R 空間のサンプル数を独立な観測数とみなさないでください。`matlib.xafs.plot` に `normalized`、`k_space`、`r_space` があります。
+`fit_exafs_kspace` と `fit_exafs_rspace` は散乱経路ごとの配位数、距離、σ²、ΔE₀、第 3 キュムラントを選んで精密化できます。内蔵の散乱近似は探索用です。定量解析には `parse_feff_dat` で経路ごとの計算結果を読み、`ExafsShell.from_feff_table` でモデルを組み立ててください。フィットの収束と残差を確認し、R 空間のサンプル数を独立な観測数とみなさないでください。`zairyo.xafs.plot` に `normalized`、`k_space`、`r_space` があります。
 
 ## 回折と実空間の図
 
 - `xrd.analyze_rsm_peak` は指定領域で強度が最大の画素を探し、横と縦の断面で対数強度を局所的に二次補間します。半値点が範囲外なら領域を広げます。`epitaxial_relaxation` には同じ非対称反射で測定した薄膜と基板のピークを渡します。[逆格子マップ](../plot/#逆格子マップを描く)
-- `xrd.simulate_pdf` は原子対分布関数 G(r) を計算します。等方性の温度因子を使い、変位が未指定またはほぼ 0 の場合は 0.004 Å² とします。有限の Q 上限では sinc 関数を畳み込みます。`matlib.xrd.plot.render_pdf_svg` の出力は SVG です。
-- `matlib.crystal.plot.render_crystal_structure_svg` は直接格子方向からの正射影です。セル境界の原子は両面に現れます。結合は距離（Å）で指定し、既定では描きません。球の大きさは表示用です。配位多面体には描画範囲外の周期像も含め、三次元の凸包を投影します。
-- `matlib.mechanics.plot.render_elastic_polar_svg` は `young_polar_slice` の角度（度）と弾性率（GPa）を使います。`matlib.thermo.plot.render_ternary_phase_svg` は原子分率で組成を配置し、下側凸包の同一支持平面上にある安定相を結びます。縮退した面では複数の結び方があります。
+- `xrd.simulate_pdf` は原子対分布関数 G(r) を計算します。等方性の温度因子を使い、変位が未指定またはほぼ 0 の場合は 0.004 Å² とします。有限の Q 上限では sinc 関数を畳み込みます。`zairyo.xrd.plot.render_pdf_svg` の出力は SVG です。
+- `zairyo.crystal.plot.render_crystal_structure_svg` は直接格子方向からの正射影です。セル境界の原子は両面に現れます。結合は距離（Å）で指定し、既定では描きません。球の大きさは表示用です。配位多面体には描画範囲外の周期像も含め、三次元の凸包を投影します。
+- `zairyo.mechanics.plot.render_elastic_polar_svg` は `young_polar_slice` の角度（度）と弾性率（GPa）を使います。`zairyo.thermo.plot.render_ternary_phase_svg` は原子分率で組成を配置し、下側凸包の同一支持平面上にある安定相を結びます。縮退した面では複数の結び方があります。
 
 ## 熱振動楕円体とサイト対称性
 
@@ -236,8 +236,8 @@ XANES の標準物質の混合比には `fit_xanes_lcf` を使います。EXAFS 
 CIF では `parse_cif` がデータブロック、`parse_cif_structures` が構造を返します。異方性の U または B をラベルで照合し、X 線・電子線回折にも反映します。全 530 設定のうち特定の原点や軸を選ぶには `SpaceGroup.from_hm("Fd-3m:1")` や `SpaceGroup.from_hall_number(525)` を使います。`wyckoff_labels` の許容差は分率座標です。構造を作るときは `Site.single`、混合占有には `Site.mixed` を使います。
 
 ```shiki
-import matlib.crystal as c
-import matlib.crystal.plot as view
+import zairyo.crystal as c
+import zairyo.crystal.plot as view
 import plot
 import std.geometry as vec
 
@@ -269,12 +269,12 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 `Structure.from_poscar` の第 2 引数には VASP 4 なら元素記号の配列、VASP 5 なら `[]` を渡します。`from_extxyz` は最初のフレーム、`from_qe_output` は最後の ATOMIC_POSITIONS を読み取ります。いずれも最初は P1 として扱います。格子指定のない通常の XYZ には各方向の両側に 5 Å ずつ余白を加えます。
 
-`Structure` は格子を長さと角度で持つので、読んだ構造は a が x 軸、b が xy 面に乗る向きに回ります。左手系の格子ベクトルでも、原子の立体配置は変わりません。ファイルにある力や応力は、回した後の向きとは合いません。向きを保つ場合と、一部の軸だけが周期的な extxyz を読む場合は、[matlib.atomistic](../atomistic/) の `extxyz`、`poscar`、`qe` を使います。`from_extxyz` は `pbc="T T F"` のような入力をエラーにします。
+`Structure` は格子を長さと角度で持つので、読んだ構造は a が x 軸、b が xy 面に乗る向きに回ります。左手系の格子ベクトルでも、原子の立体配置は変わりません。ファイルにある力や応力は、回した後の向きとは合いません。向きを保つ場合と、一部の軸だけが周期的な extxyz を読む場合は、[zairyo.atomistic](../atomistic/) の `extxyz`、`poscar`、`qe` を使います。`from_extxyz` は `pbc="T T F"` のような入力をエラーにします。
 
 次の例は Cu 原子 1 個を含む面心立方の原始胞を読み込みます。対称性判定の許容差は Å で指定します。慣用胞の POSCAR には原子が 4 個含まれます。
 
 ```shiki
-import matlib.crystal as cell
+import zairyo.crystal as cell
 
 fn main() -> Result[Unit, String] effects { Console } {
   let input = "&SYSTEM ibrav=2, A=4, nat=1 /\nATOMIC_POSITIONS crystal\nCu 0 0 0"
@@ -312,9 +312,9 @@ POSCAR、拡張 XYZ、QE への出力には占有率 1 の秩序構造が必要�
 `optimade` は、共通規格 OPTIMADE に対応するデータベース（Materials Project、Alexandria など）から結晶構造を取得します。
 
 ```shiki
-import matlib.crystal.{Structure}
-import matlib.optimade
-import matlib.optimade.{AtMost, Database, Entry, Filter}
+import zairyo.crystal.{Structure}
+import zairyo.optimade
+import zairyo.optimade.{AtMost, Database, Entry, Filter}
 
 async fn stable(database: Database) -> Result[Array[Structure], String] effects { Async, Network } {
   let filter = Filter.elements(["Mg", "O"])?.and(Filter.number("nsites", AtMost, 8.0)?)

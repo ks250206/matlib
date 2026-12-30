@@ -4,7 +4,7 @@ title: Materials plots
 
 See the [plot guide](https://ks250206.github.io/shiki-ext/en/guide/plot/) for general plotting and export. Run the gallery commands in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
-To run the examples in your own app, follow the [setup instructions](../start/) for both `matlib` and `plot`.
+To run the examples in your own app, follow the [setup instructions](../start/) for both `zairyo` and `plot`.
 
 ## Reproduce the moonMatlib figures
 
@@ -26,8 +26,8 @@ shiki run manual -- characterization_suite > render/work/suite.svg
 
 Run `shiki run examples > wh.svg` from the root of [shiki-ext](https://github.com/ks250206/shiki-ext).
 ```shiki title="examples/src/main.shiki"
-import matlib.xrd
-import matlib.xrd.plot as diffraction
+import zairyo.xrd
+import zairyo.xrd.plot as diffraction
 import plot
 
 fn main() -> Result[Unit, String] effects { Console } {
@@ -47,15 +47,15 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 <img src="../../../wh.svg" alt="Williamson–Hall fit with residuals" />
 
-The example uses synthetic widths. The chart displays mrad while the fit retains radians. Check residuals for structure. [Domain panels](../../reference/matlib/) live under each domain, including `matlib.eis.plot` for Nyquist and Bode plots and `matlib.xps.plot` for reversed binding energy.
+The example uses synthetic widths. The chart displays mrad while the fit retains radians. Check residuals for structure. [Domain panels](../../reference/zairyo/) live under each domain, including `zairyo.eis.plot` for Nyquist and Bode plots and `zairyo.xps.plot` for reversed binding energy.
 
 ## Plot an AFM height map
 
 This synthetic surface has two bumps and a periodic ripple. The 96 by 64 pixels span 240 by 160 nm. The scale bar represents 60 nm and the color bar shows height.
 
 ```shiki
-import matlib.afm
-import matlib.afm.plot as surface
+import zairyo.afm
+import zairyo.afm.plot as surface
 
 fn main() -> Result[Unit, String] effects { Console } {
   let mut z: Array[F64] = []
@@ -79,7 +79,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 Read experimental data with `afm.parse_gsf_bytes` or `afm.from_ascii_grid`. To report roughness after removing tilt, pass `afm.level_plane(im)?` to the renderer.
 
-For SEM, pass the encoded image and pixel pitch in nm to `SemImage.from_image_bytes` in `matlib.sem`. Remove instrument annotations with `exclude_bottom_bar` before thresholding. The `analyze_particles` function labels four-connected pixels. You can overlay equivalent-area circles centered on the particles with `matlib.sem.plot.render_sem_svg`.
+For SEM, pass the encoded image and pixel pitch in nm to `SemImage.from_image_bytes` in `zairyo.sem`. Remove instrument annotations with `exclude_bottom_bar` before thresholding. The `analyze_particles` function labels four-connected pixels. You can overlay equivalent-area circles centered on the particles with `zairyo.sem.plot.render_sem_svg`.
 
 Both renderers use `plot.raster` and return an SVG string with embedded images. Save the example as `src/main.shiki` and run `shiki run > surface.svg`.
 
@@ -88,8 +88,8 @@ Both renderers use `plot.raster` and return an SVG string with embedded images. 
 The synthetic substrate gives the sharper upper peak and the film the wider lower peak. The horizontal and vertical axes are in-plane and out-of-plane scattering vectors in Å⁻¹ including 2π. Color represents log₁₀ intensity. Set `RsmPlotConfig.floor` before log conversion. For experimental scans, use `rsm_from_scans`. Pixels without contributions receive zero.
 
 ```shiki
-import matlib.xrd
-import matlib.xrd.plot as plots
+import zairyo.xrd
+import zairyo.xrd.plot as plots
 
 fn main() -> Result[Unit, String] effects { Console } {
   let sub = xrd.EpitaxialPeakSpec.from_lattice("Substrate", 3.905, 3.905, 1, 0, 3, 500.0, 90.0, 0.006, 0.012, 0.025, 0.01)?
@@ -108,25 +108,25 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 <img src="../../../structure.svg" alt="Body-centered iron with eight nearest neighbors and a coordination outline" />
 
-`matlib.crystal.plot` projects body-centered iron with a lattice constant of 2.866 Å. The distance cutoff is 2.6 Å. `PolyhedronSpec` shades the outline of the coordination shell. Ligands beyond the selected bounds are excluded.
+`zairyo.crystal.plot` projects body-centered iron with a lattice constant of 2.866 Å. The distance cutoff is 2.6 Å. `PolyhedronSpec` shades the outline of the coordination shell. Ligands beyond the selected bounds are excluded.
 
 <img src="../../../polar.svg" alt="Young modulus in the (001) plane of a cubic crystal" />
 
-`matlib.mechanics.plot.render_elastic_polar_svg` shows Young’s modulus for cubic stiffnesses 243, 146 and 116 GPa. The 0° axis is [100] and the 90° axis is [010].
+`zairyo.mechanics.plot.render_elastic_polar_svg` shows Young’s modulus for cubic stiffnesses 243, 146 and 116 GPa. The 0° axis is [100] and the 90° axis is [010].
 
 <img src="../../../ternary.svg" alt="Illustrative four-phase Li–Fe–O system" />
 
-This `matlib.thermo.plot.render_ternary_phase_svg` example assigns zero energies to the elements and −1 eV/atom to LiFeO₂. The four illustrative entries are insufficient to determine the actual Li–Fe–O stability regions.
+This `zairyo.thermo.plot.render_ternary_phase_svg` example assigns zero energies to the elements and −1 eV/atom to LiFeO₂. The four illustrative entries are insufficient to determine the actual Li–Fe–O stability regions.
 
 ## Domain options
 
 | Goal | Module | Function |
 | --- | --- | --- |
-| Compare observations with a model using equal scales | `matlib.eis.plot` | `render_eis_nyquist_svg` |
-| Display individual Raman contributions | `matlib.raman.plot` | `render_raman_svg` |
-| Reverse the binding energy axis | `matlib.xps.plot` | `plot_xps_svg` |
-| Offset diffraction scans | `matlib.xrd.plot` | `plot_xrd_stack_svg` |
-| Multiply reflectivity by q to the fourth power | `matlib.xrr.plot` | `render_xrr_svg` |
-| Show relative spot intensity or a Wulff net | `matlib.tem.plot` | `render_saed_svg`, `render_stereogram_svg` |
+| Compare observations with a model using equal scales | `zairyo.eis.plot` | `render_eis_nyquist_svg` |
+| Display individual Raman contributions | `zairyo.raman.plot` | `render_raman_svg` |
+| Reverse the binding energy axis | `zairyo.xps.plot` | `plot_xps_svg` |
+| Offset diffraction scans | `zairyo.xrd.plot` | `plot_xrd_stack_svg` |
+| Multiply reflectivity by q to the fourth power | `zairyo.xrr.plot` | `render_xrr_svg` |
+| Show relative spot intensity or a Wulff net | `zairyo.tem.plot` | `render_saed_svg`, `render_stereogram_svg` |
 
 The domain configs default to Nature single-column sizing. XPS displays up to eight component curves. Each series holds at most 65,536 points. A smaller XPS `max_points` requests uniform thinning, which may miss narrow features. Consider cropping to the analysis window first.

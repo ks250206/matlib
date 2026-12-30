@@ -256,7 +256,7 @@ impl OcvCurve {
 }
 
 /// Calculate theoretical gravimetric/volumetric capacity and energy density from a chemical formula
-/// using `matlib.composition` molar mass and Faraday's constant.
+/// using `zairyo.composition` molar mass and Faraday's constant.
 pub fn theoretical_capacity(formula: String, electrons: F64, avg_voltage_v: F64, crystal_density_g_cm3: Option[F64]) -> Result[TheoreticalCapacity, String] {
   if !pos(electrons) || !pos(avg_voltage_v) {
     return Err("electrons and average voltage must be positive")
