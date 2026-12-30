@@ -961,7 +961,7 @@ def generate_package(package: str) -> None:
 
 
 def main() -> None:
-    generate_package("matlib")
+    generate_package("zairyo")
 
 
 if __name__ == "__main__":

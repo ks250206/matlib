@@ -5,13 +5,13 @@ description: Choose input units, fit regions and physical assumptions.
 
 ## Diffraction
 
-Import `matlib.xrd`. Williamson–Hall fits β cos θ against 4 sin θ using corrected widths in radians. The slope gives signed microstrain and the intercept gives Kλ/D. Inspect negative slopes and the assumption of isotropic broadening. The fit rejects unresolved peaks and nonpositive intercepts. [Plot the residuals](../plot/).
+Import `zairyo.xrd`. Williamson–Hall fits β cos θ against 4 sin θ using corrected widths in radians. The slope gives signed microstrain and the intercept gives Kλ/D. Inspect negative slopes and the assumption of isotropic broadening. The fit rejects unresolved peaks and nonpositive intercepts. [Plot the residuals](../plot/).
 
 ## Optical gap
 
 Select the linear region before fitting. The direct allowed transform is (αE)² and the indirect allowed transform is √(αE). This synthetic edge has a gap of 1.5 eV.
 ```shiki
-import matlib.optics
+import zairyo.optics
 
 fn main() -> Result[Unit, String] effects { Console } {
   let e = [2.0, 3.0, 4.0, 5.0]
@@ -43,14 +43,14 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## Material types
 
-Construct `Structure` in `matlib.crystal`, `Circuit` in `matlib.eis`, and each `Spectrum` in its own module, `matlib.xps` or `matlib.eis`. Update imports where values are constructed as well as where they are used. Battery integration and spectroscopy live in `matlib.battery` and `matlib.spectroscopy`.
+Construct `Structure` in `zairyo.crystal`, `Circuit` in `zairyo.eis`, and each `Spectrum` in its own module, `zairyo.xps` or `zairyo.eis`. Update imports where values are constructed as well as where they are used. Battery integration and spectroscopy live in `zairyo.battery` and `zairyo.spectroscopy`.
 
 ## Phase stability
 
 Supply pure references and energies in eV per atom. In this synthetic system Li₃Si lies 0.2 eV/atom above a mixture of Li and LiSi. The calculation considers only the supplied phases.
 
 ```shiki
-import matlib.thermo
+import zairyo.thermo
 
 fn main() -> Result[Unit, String] effects { Console } {
   let li = thermo.PhaseEntry.new("Li", "Li", 0.0)?
@@ -68,7 +68,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 0.20 eV/atom
 ```
 
-Use `binary_hull` and `pourbaix` in `matlib.thermo.plot` for phase diagrams. See `thermo.phase`, `thermo.solution` and `thermo.aqueous` in the [materials API](../../reference/matlib/).
+Use `binary_hull` and `pourbaix` in `zairyo.thermo.plot` for phase diagrams. See `thermo.phase`, `thermo.solution` and `thermo.aqueous` in the [materials API](../../reference/zairyo/).
 
 ## Thin films
 
@@ -78,21 +78,21 @@ In `xrr.fit_reflectivity`, use Å for thickness and roughness and 10⁻⁶ Å⁻
 
 ## Whole-pattern fitting
 
-Build an `xrd.PhaseSpec` from a `matlib.crystal.Structure`, diffraction settings, profile and scale. `simulate_pattern` distributes integrated intensities over unit-area peaks on an increasing 2θ axis. Both `refine_rietveld` and `refine_multiphase_rietveld` adjust phase scales, Chebyshev background coefficients and an optional common zero shift. Unit cells, sites and peak profiles remain fixed. Supply inverse variances as weights. Use `matlib.xrd.plot.rietveld` to compare the observed pattern, model and residuals.
+Build an `xrd.PhaseSpec` from a `zairyo.crystal.Structure`, diffraction settings, profile and scale. `simulate_pattern` distributes integrated intensities over unit-area peaks on an increasing 2θ axis. Both `refine_rietveld` and `refine_multiphase_rietveld` adjust phase scales, Chebyshev background coefficients and an optional common zero shift. Unit cells, sites and peak profiles remain fixed. Supply inverse variances as weights. Use `zairyo.xrd.plot.rietveld` to compare the observed pattern, model and residuals.
 
 ## Electrochemistry and surface analysis
 
-`matlib.eis.log_freq_grid` produces an array of quantities in Hz. `compute_drt` estimates a nonnegative density over log relaxation time. Check sensitivity to smoothing and grid size. In `kramers_kronig_check`, `is_valid` means the mean absolute relative residual falls within the selected threshold.
+`zairyo.eis.log_freq_grid` produces an array of quantities in Hz. `compute_drt` estimates a nonnegative density over log relaxation time. Check sensitivity to smoothing and grid size. In `kramers_kronig_check`, `is_valid` means the mean absolute relative residual falls within the selected threshold.
 
-`matlib.xps.lookup_orbital_rsf` returns Scofield sensitivity factors relative to C 1s. Sources other than Mg Kα use the Al Kα table. Supply instrument-specific values with `QuantificationInput.rsf_override`. `quantify_atomic_percent` corrects for transmission and a power law in kinetic energy before normalization. Set the exponent to zero to omit the energy correction.
+`zairyo.xps.lookup_orbital_rsf` returns Scofield sensitivity factors relative to C 1s. Sources other than Mg Kα use the Al Kα table. Supply instrument-specific values with `QuantificationInput.rsf_override`. `quantify_atomic_percent` corrects for transmission and a power law in kinetic energy before normalization. Set the exponent to zero to omit the energy correction.
 
 ## Electron diffraction and orientation
 
 Compare the angle between [100] and [010] with the angle between the normals to (100) and (010) in a hexagonal cell. The same indices give different angles in direct and reciprocal space.
 
 ```shiki
-import matlib.crystal
-import matlib.tem
+import zairyo.crystal
+import zairyo.tem
 
 fn main() -> Result[Unit, String] effects { Console } {
   let cell = crystal.Lattice.hexagonal(3.0, 5.0)?
@@ -109,14 +109,14 @@ fn main() -> Result[Unit, String] effects { Console } {
 60.0
 ```
 
-`tem.simulate_saed(structure, (0, 0, 1), tem.SaedConfig.default())` computes selected-area diffraction along [001] at 200 kV. Reciprocal vectors are in Å⁻¹ without 2π, thickness is in Å, and the strongest spot has intensity 100. This kinematic model includes isotropic thermal motion and finite thickness. It omits multiple scattering. Use `matlib.tem.plot.saed` to plot spot positions.
+`tem.simulate_saed(structure, (0, 0, 1), tem.SaedConfig.default())` computes selected-area diffraction along [001] at 200 kV. Reciprocal vectors are in Å⁻¹ without 2π, thickness is in Å, and the strongest spot has intensity 100. This kinematic model includes isotropic thermal motion and finite thickness. It omits multiple scattering. Use `zairyo.tem.plot.saed` to plot spot positions.
 
 ## Crystal elasticity and tensile tests
 
 Compute Young’s modulus and Poisson’s ratio for an isotropic solid with bulk modulus 100 GPa and shear modulus 60 GPa.
 
 ```shiki
-import matlib.mechanics
+import zairyo.mechanics
 
 fn main() -> Result[Unit, String] effects { Console } {
   let tensor = mechanics.ElasticTensor.isotropic(100.0, 60.0)?
@@ -151,7 +151,7 @@ For thermogravimetry, `compute_dtg` reports mass loss as positive %/°C. It fits
 This synthetic nitrogen isotherm uses uptake in mmol/g and relative pressure. The final argument of `fit_bet` enables a search within the selected pressure range for intervals that meet the Rouquerol criteria.
 
 ```shiki
-import matlib.sorption
+import zairyo.sorption
 
 fn main() -> Result[Unit, String] effects { Console } {
   let p = [0.01, 0.03, 0.05, 0.08, 0.10, 0.15, 0.20, 0.25, 0.30]
@@ -181,10 +181,10 @@ Pass voltage (V) and specific capacity (mAh/g) in acquisition order to `electroc
 
 ## Materials discovery
 
-Minimize cost in the first column (`false`) and maximize strength in the second (`true`). C costs more than A and is weaker, so it drops out. Pass a reference point for the dominated area in two dimensions. Plot the result with `matlib.discovery.plot.pareto`.
+Minimize cost in the first column (`false`) and maximize strength in the second (`true`). C costs more than A and is weaker, so it drops out. Pass a reference point for the dominated area in two dimensions. Plot the result with `zairyo.discovery.plot.pareto`.
 
 ```shiki
-import matlib.discovery
+import zairyo.discovery
 
 fn main() -> Result[Unit, String] effects { Console } {
   let y = [[1.0, 2.0], [2.0, 3.0], [3.0, 1.0]]
@@ -209,14 +209,14 @@ Composition searches mix endmembers by atomic fraction. A seed reproduces the fi
 
 Use `fit_xanes_lcf` for linear combinations of reference spectra. For EXAFS, `extract_exafs` fits a cubic B-spline background by minimizing low-R Fourier components. Run `forward_ft_exafs` on χ(k). Units are Å⁻¹ for k and Å for R. Uncorrected peak positions may differ from interatomic distances.
 
-Select coordination number, distance, σ², ΔE₀ and the third cumulant in `fit_exafs_kspace` or `fit_exafs_rspace`. Built-in scattering approximations are exploratory. For quantitative work load calculated paths with `parse_feff_dat` and `ExafsShell.from_feff_table`. Inspect convergence and residuals. Fourier samples are correlated. See `normalized`, `k_space` and `r_space` in `matlib.xafs.plot`.
+Select coordination number, distance, σ², ΔE₀ and the third cumulant in `fit_exafs_kspace` or `fit_exafs_rspace`. Built-in scattering approximations are exploratory. For quantitative work load calculated paths with `parse_feff_dat` and `ExafsShell.from_feff_table`. Inspect convergence and residuals. Fourier samples are correlated. See `normalized`, `k_space` and `r_space` in `zairyo.xafs.plot`.
 
 ## Diffraction and real-space figures
 
 - `xrd.analyze_rsm_peak` selects the brightest pixel in a region and interpolates its two cuts with local log-quadratics. Widen the region if a half-maximum crossing lies outside. Pass film and substrate peaks of the same asymmetric reflection to `epitaxial_relaxation`. See the [reciprocal-space example](../plot/#map-reciprocal-space).
-- `xrd.simulate_pdf` computes the pair distribution function G(r) using isotropic displacements, with 0.004 Å² for missing or nearly zero values. A finite Q cutoff applies a sinc convolution. `matlib.xrd.plot.render_pdf_svg` returns SVG.
-- `matlib.crystal.plot.render_crystal_structure_svg` projects along a direct-lattice direction. Both boundary faces include atoms. A distance cutoff in Å enables bonds. Marker radii are illustrative. Coordination polyhedra use a 3D convex hull including periodic images outside the viewing bounds.
-- `matlib.mechanics.plot.render_elastic_polar_svg` takes the angles in degrees and moduli in GPa from `young_polar_slice`. `matlib.thermo.plot.render_ternary_phase_svg` places compositions at atomic fractions and joins stable phases sharing a supporting plane of the lower hull. On degenerate facets the connections may be nonunique.
+- `xrd.simulate_pdf` computes the pair distribution function G(r) using isotropic displacements, with 0.004 Å² for missing or nearly zero values. A finite Q cutoff applies a sinc convolution. `zairyo.xrd.plot.render_pdf_svg` returns SVG.
+- `zairyo.crystal.plot.render_crystal_structure_svg` projects along a direct-lattice direction. Both boundary faces include atoms. A distance cutoff in Å enables bonds. Marker radii are illustrative. Coordination polyhedra use a 3D convex hull including periodic images outside the viewing bounds.
+- `zairyo.mechanics.plot.render_elastic_polar_svg` takes the angles in degrees and moduli in GPa from `young_polar_slice`. `zairyo.thermo.plot.render_ternary_phase_svg` places compositions at atomic fractions and joins stable phases sharing a supporting plane of the lower hull. On degenerate facets the connections may be nonunique.
 
 ## Thermal ellipsoids and site symmetry
 
@@ -227,8 +227,8 @@ This example uses a synthetic oxygen displacement tensor for cubic SrTiO₃. It 
 Use `parse_cif` for data blocks and `parse_cif_structures` for structures. Anisotropic U and B records are matched by site label and enter X-ray and electron diffraction. Select one of 530 settings using `SpaceGroup.from_hm("Fd-3m:1")` or `SpaceGroup.from_hall_number(525)`. The tolerance for `wyckoff_labels` is in fractional coordinates. Use `Site.single` for a single species and `Site.mixed` for partial substitution.
 
 ```shiki
-import matlib.crystal as c
-import matlib.crystal.plot as view
+import zairyo.crystal as c
+import zairyo.crystal.plot as view
 import plot
 import std.geometry as vec
 
@@ -260,12 +260,12 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 `Structure.from_poscar` takes an array of symbols for VASP 4 and accepts `[]` for VASP 5. Use `from_extxyz` for the first XYZ frame and `from_qe_output` for the final ATOMIC_POSITIONS block. These readers initially assign P1. A plain XYZ frame receives 5 Å of padding on each side.
 
-A `Structure` stores its lattice as lengths and angles, so the structure is turned to put a along x and b in the xy plane. Atoms keep their arrangement, also for left-handed cell vectors. Forces and stresses of the file do not fit the turned axes. To keep the axes, or to read an extended XYZ file that is periodic along some axes only, use `extxyz`, `poscar` and `qe` of [matlib.atomistic](../atomistic/). `from_extxyz` rejects input such as `pbc="T T F"`.
+A `Structure` stores its lattice as lengths and angles, so the structure is turned to put a along x and b in the xy plane. Atoms keep their arrangement, also for left-handed cell vectors. Forces and stresses of the file do not fit the turned axes. To keep the axes, or to read an extended XYZ file that is periodic along some axes only, use `extxyz`, `poscar` and `qe` of [zairyo.atomistic](../atomistic/). `from_extxyz` rejects input such as `pbc="T T F"`.
 
 This example starts from a primitive face-centred cubic cell with one Cu atom. The tolerance is in Å. The conventional POSCAR contains four atoms.
 
 ```shiki
-import matlib.crystal as cell
+import zairyo.crystal as cell
 
 fn main() -> Result[Unit, String] effects { Console } {
   let input = "&SYSTEM ibrav=2, A=4, nat=1 /\nATOMIC_POSITIONS crystal\nCu 0 0 0"
@@ -303,9 +303,9 @@ POSCAR, extended XYZ and QE export require an ordered cell with unit occupancies
 `optimade` finds crystal structures in databases that follow the OPTIMADE specification, such as the Materials Project and Alexandria.
 
 ```shiki
-import matlib.crystal.{Structure}
-import matlib.optimade
-import matlib.optimade.{AtMost, Database, Entry, Filter}
+import zairyo.crystal.{Structure}
+import zairyo.optimade
+import zairyo.optimade.{AtMost, Database, Entry, Filter}
 
 async fn stable(database: Database) -> Result[Array[Structure], String] effects { Async, Network } {
   let filter = Filter.elements(["Mg", "O"])?.and(Filter.number("nsites", AtMost, 8.0)?)

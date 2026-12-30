@@ -20,7 +20,7 @@ pub fn composition(s: AtomicSystem) -> Result[Composition, String] {
   Composition.from_amounts(order.iter().map(fn(symbol: String) { (symbol, (counts.get(symbol).unwrap_or(0) / divisor).to_f64()) }).collect())
 }
 
-/// An entry for `matlib.thermo.PhaseDiagram` from the energy in eV of the
+/// An entry for `zairyo.thermo.PhaseDiagram` from the energy in eV of the
 /// whole system. The hull compares like with like: compute every phase and
 /// element with the same method. For a pressure pass the enthalpy, and for a
 /// temperature the free energy with the vibrations of `phonon`. Without them

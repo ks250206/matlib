@@ -28,7 +28,7 @@ pub struct View {
   // one that points upward on the page.
   pub from: Vec3,
   pub up: Vec3,
-  // Times the radius of each element in Å (matlib.crystal.plot.radius).
+  // Times the radius of each element in Å (zairyo.crystal.plot.radius).
   pub radius: F64,
   pub bonds: Bonds,
   pub show_cell: Bool,

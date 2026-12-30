@@ -3,17 +3,17 @@ title: Grains and texture from EBSD
 description: Read EBSD orientation maps and find misorientations, grains, kinds of boundaries, pole figures and inverse pole figures.
 ---
 
-`matlib.texture` reads `.ang` files of EDAX and `.ctf` files of Oxford Instruments, both in text form, and works with the orientation at each point.
+`zairyo.texture` reads `.ang` files of EDAX and `.ctf` files of Oxford Instruments, both in text form, and works with the orientation at each point.
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.spectroscopy.{Lattice}
-import matlib.texture
-import matlib.texture.{CubicHigh}
-import matlib.texture.grains
-import matlib.texture.grains.{Boundary, Coincidence}
-import matlib.texture.pole
-import matlib.texture.scan.{Grid, Phase, Scan}
+import zairyo.spectroscopy.{Lattice}
+import zairyo.texture
+import zairyo.texture.{CubicHigh}
+import zairyo.texture.grains
+import zairyo.texture.grains.{Boundary, Coincidence}
+import zairyo.texture.pole
+import zairyo.texture.scan.{Grid, Phase, Scan}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64) { x.to_fixed(1).unwrap_or("?") }

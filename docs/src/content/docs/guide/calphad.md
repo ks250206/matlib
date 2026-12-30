@@ -5,10 +5,10 @@ description: TDB 形式の熱力学データベースから、平衡状態、2 �
 
 図の生成コマンド（`shiki run manual`）の実行場所は [shiki-ext](https://github.com/ks250206/shiki-ext) のルートです。
 
-`matlib.calphad` は、各相の Gibbs エネルギーを組成と温度の式で表したデータベース（TDB ファイル）を読み、平衡を計算します。データベースは同梱しません。利用条件に従って入手したファイルの内容を `Database.parse` に渡します。
+`zairyo.calphad` は、各相の Gibbs エネルギーを組成と温度の式で表したデータベース（TDB ファイル）を読み、平衡を計算します。データベースは同梱しません。利用条件に従って入手したファイルの内容を `Database.parse` に渡します。
 
 ```sh
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 ## 平衡、状態図、凝固
@@ -16,8 +16,8 @@ shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
 次のデータベースは説明用の架空の系です。
 
 ```shiki
-import matlib.calphad
-import matlib.calphad.{Database, Invariant}
+import zairyo.calphad
+import zairyo.calphad.{Database, Invariant}
 
 // A made-up system. It does not describe a real alloy.
 const TDB: String = """

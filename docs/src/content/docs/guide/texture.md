@@ -3,17 +3,17 @@ title: EBSD から結晶粒と集合組織を調べる
 description: EBSD の方位データを読み、方位差、結晶粒、粒界の種類、極点図と逆極点図を求めます。
 ---
 
-`matlib.texture` は、EDAX の `.ang` と Oxford の `.ctf`（どちらもテキスト形式）を読み、点ごとの結晶方位を扱います。
+`zairyo.texture` は、EDAX の `.ang` と Oxford の `.ctf`（どちらもテキスト形式）を読み、点ごとの結晶方位を扱います。
 
 ```shiki
 import std.geometry.{Vec3}
-import matlib.spectroscopy.{Lattice}
-import matlib.texture
-import matlib.texture.{CubicHigh}
-import matlib.texture.grains
-import matlib.texture.grains.{Boundary, Coincidence}
-import matlib.texture.pole
-import matlib.texture.scan.{Grid, Phase, Scan}
+import zairyo.spectroscopy.{Lattice}
+import zairyo.texture
+import zairyo.texture.{CubicHigh}
+import zairyo.texture.grains
+import zairyo.texture.grains.{Boundary, Coincidence}
+import zairyo.texture.pole
+import zairyo.texture.scan.{Grid, Phase, Scan}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64) { x.to_fixed(1).unwrap_or("?") }

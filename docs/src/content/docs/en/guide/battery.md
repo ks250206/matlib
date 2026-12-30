@@ -5,31 +5,31 @@ description: End-to-end battery workflows covering cycle splitting, GITT/PITT an
 
 Run the figure generation commands (`shiki run manual`) in [shiki-ext](https://github.com/ks250206/shiki-ext).
 
-`matlib.battery.*` and `matlib.eis` provide a unified workflow from raw cycler logs to transport parameters, degradation diagnostics, time-domain electrochemical/thermal models, ab-initio/MD bridges, and publication-ready figures.
+`zairyo.battery.*` and `zairyo.eis` provide a unified workflow from raw cycler logs to transport parameters, degradation diagnostics, time-domain electrochemical/thermal models, ab-initio/MD bridges, and publication-ready figures.
 
 <figure>
   <img src="../../../battery_suite.svg" alt="Six-panel battery suite showing discharge curves, dual-Y cycling life and Coulombic efficiency, dQ/dV waterfall, dual-Y GITT diffusivity and OCV, Arrhenius solid-electrolyte plot with top Celsius axis, and log-log Ragone plot" />
-  <figcaption>Six-panel publication figure rendered with <code>matlib.battery.plot</code> (<code>shiki run manual -- battery_suite</code>).</figcaption>
+  <figcaption>Six-panel publication figure rendered with <code>zairyo.battery.plot</code> (<code>shiki run manual -- battery_suite</code>).</figcaption>
 </figure>
 
 ## Module overview
 
 | Module | Highlights |
 | --- | --- |
-| `matlib.battery` | Exact quadratic charge/discharge capacity (Ah) and energy (Wh) integration on `(t, I, V)` traces |
-| `matlib.battery.cycling` | Generic CSV/TSV and Bio-Logic `.mpt` parsers, automatic CC/CV/Rest cycle splitting, normalization, rate capability, Peukert fit, Ragone |
-| `matlib.battery.transport` | Multi-pulse GITT (planar/spherical), PITT (Cottrell & long-time), DCIR/HPPC, ionic conductivity & Arrhenius fit, Bruce–Vincent transference, electronic conductivity, CCD |
-| `matlib.battery.degradation` | Degradation mode analysis (LLI / LAM_PE / LAM_NE), capacity fade fitting & 80% EOL prediction, knee-point detection, calendar aging |
-| `matlib.battery.design` | Theoretical capacity, N/P ratio & cell-stack Wh/kg/Wh/L design, 1RC/2RC ECM & pulse identification, EKF SOC estimation, Single Particle Model (SPM), Bernardi thermal model, convex-hull OCV, ESW, Nernst–Einstein & Haven ratio |
-| `matlib.battery.plot` | Voltage curves, dual-Y cycling life + CE, dQ/dV waterfall, dual-Y GITT, Arrhenius with converted top °C axis, log–log Ragone, rate-capability panels |
-| `matlib.eis` | Battery EIS elements `WarburgSpherical`, `Gerischer`, and porous-electrode `TransmissionLine` with analytical Jacobian fitting |
+| `zairyo.battery` | Exact quadratic charge/discharge capacity (Ah) and energy (Wh) integration on `(t, I, V)` traces |
+| `zairyo.battery.cycling` | Generic CSV/TSV and Bio-Logic `.mpt` parsers, automatic CC/CV/Rest cycle splitting, normalization, rate capability, Peukert fit, Ragone |
+| `zairyo.battery.transport` | Multi-pulse GITT (planar/spherical), PITT (Cottrell & long-time), DCIR/HPPC, ionic conductivity & Arrhenius fit, Bruce–Vincent transference, electronic conductivity, CCD |
+| `zairyo.battery.degradation` | Degradation mode analysis (LLI / LAM_PE / LAM_NE), capacity fade fitting & 80% EOL prediction, knee-point detection, calendar aging |
+| `zairyo.battery.design` | Theoretical capacity, N/P ratio & cell-stack Wh/kg/Wh/L design, 1RC/2RC ECM & pulse identification, EKF SOC estimation, Single Particle Model (SPM), Bernardi thermal model, convex-hull OCV, ESW, Nernst–Einstein & Haven ratio |
+| `zairyo.battery.plot` | Voltage curves, dual-Y cycling life + CE, dQ/dV waterfall, dual-Y GITT, Arrhenius with converted top °C axis, log–log Ragone, rate-capability panels |
+| `zairyo.eis` | Battery EIS elements `WarburgSpherical`, `Gerischer`, and porous-electrode `TransmissionLine` with analytical Jacobian fitting |
 
 ## Cycle splitting and normalization
 
-`matlib.battery.cycling` uses the convention positive current = discharge (negative = charge). `parse_biologic_mpt` automatically converts Bio-Logic's sign convention.
+`zairyo.battery.cycling` uses the convention positive current = discharge (negative = charge). `parse_biologic_mpt` automatically converts Bio-Logic's sign convention.
 
 ```shiki
-import matlib.battery.cycling as cyc
+import zairyo.battery.cycling as cyc
 
 fn main() -> Result[Unit, String] effects { Console } {
   let csv = "t_s,I_mA,V_V\n0,-1000,3.4\n1800,-1000,4.2\n2100,-200,4.2\n2400,0,4.16\n2500,1000,4.1\n4200,1000,3.2\n"
@@ -47,10 +47,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## Transport and solid-electrolyte Arrhenius analysis
 
-`matlib.battery.transport` extracts chemical diffusivity D<sub>chem</sub>(SOC) from multi-pulse GITT traces, analyzes PITT, DCIR/HPPC, Bruce–Vincent transference numbers t<sub>Li<sup>+</sup></sub>, and fits Arrhenius activation energy E<sub>a</sub>.
+`zairyo.battery.transport` extracts chemical diffusivity D<sub>chem</sub>(SOC) from multi-pulse GITT traces, analyzes PITT, DCIR/HPPC, Bruce–Vincent transference numbers t<sub>Li<sup>+</sup></sub>, and fits Arrhenius activation energy E<sub>a</sub>.
 
 ```shiki
-import matlib.battery.transport as tr
+import zairyo.battery.transport as tr
 
 fn main() -> Result[Unit, String] effects { Console } {
   let fit = tr.arrhenius_conductivity([
@@ -66,10 +66,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## Degradation diagnostics (LLI/LAM), knee point, and EOL prediction
 
-`matlib.battery.degradation` separates LLI, LAM_PE, and LAM_NE from half-cell and full-cell OCV curves, fits linear / √N / power-law fade models with 80% EOL prediction, and detects accelerated-fade knee points.
+`zairyo.battery.degradation` separates LLI, LAM_PE, and LAM_NE from half-cell and full-cell OCV curves, fits linear / √N / power-law fade models with 80% EOL prediction, and detects accelerated-fade knee points.
 
 ```shiki
-import matlib.battery.degradation as deg
+import zairyo.battery.degradation as deg
 
 fn main() -> Result[Unit, String] effects { Console } {
   let cycles = [50.0, 100.0, 200.0, 300.0, 400.0, 450.0, 500.0, 550.0, 600.0]
@@ -83,10 +83,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## Cell design, ECM/EKF, SPM, and ab-initio/MD bridge
 
-`matlib.battery.design` computes theoretical capacity from chemical formulas, N/P ratio and cell-stack Wh/kg & Wh/L, simulates and identifies 1RC/2RC Thevenin ECMs, estimates SOC via EKF, solves spherical diffusion + Butler–Volmer Single Particle Models and Bernardi thermal dynamics, and links ab-initio convex-hull voltage profiles and electrochemical stability windows (ESW).
+`zairyo.battery.design` computes theoretical capacity from chemical formulas, N/P ratio and cell-stack Wh/kg & Wh/L, simulates and identifies 1RC/2RC Thevenin ECMs, estimates SOC via EKF, solves spherical diffusion + Butler–Volmer Single Particle Models and Bernardi thermal dynamics, and links ab-initio convex-hull voltage profiles and electrochemical stability windows (ESW).
 
 ```shiki
-import matlib.battery.design as des
+import zairyo.battery.design as des
 
 fn main() -> Result[Unit, String] effects { Console } {
   let lfp = des.theoretical_capacity("LiFePO4", 1.0, 3.42, Some(3.6))?
@@ -98,10 +98,10 @@ fn main() -> Result[Unit, String] effects { Console } {
 
 ## Battery EIS elements
 
-`matlib.eis.Circuit` includes porous-electrode `TransmissionLine(R_ion, R_ct, Q_dl, alpha)`, spherical intercalation `WarburgSpherical(R_d, tau)`, and reaction-coupled `Gerischer(R_g, tau)` with analytical Jacobian fitting via `eis.fit`.
+`zairyo.eis.Circuit` includes porous-electrode `TransmissionLine(R_ion, R_ct, Q_dl, alpha)`, spherical intercalation `WarburgSpherical(R_d, tau)`, and reaction-coupled `Gerischer(R_g, tau)` with analytical Jacobian fitting via `eis.fit`.
 
 ```shiki
-import matlib.eis as eis
+import zairyo.eis as eis
 
 fn main() -> Result[Unit, String] effects { Console } {
   let tlm = eis.Circuit.Series(

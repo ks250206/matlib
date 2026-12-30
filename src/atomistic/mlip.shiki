@@ -6,7 +6,7 @@ import atomistic.calculator.{CalculationError, Evaluation}
 
 // Thin C ABI v1 for external Machine Learning Interatomic Potentials (Issue #12, shiki-lang #684).
 // Any C/C++ MLIP wrapper (MACE, SevenNet, NEP/GPUMD, DeePMD-kit, MatterSim, or the
-// reference Lennard-Jones implementation in `matlib/c/shiki_mlip_lj.c`) implements
+// reference Lennard-Jones implementation in `zairyo/c/shiki_mlip_lj.c`) implements
 // these three symbols and is authorized through a Shiki `c_functions` policy file.
 extern "C" fn shiki_mlip_create(_params: Array[F64], _handle_out: ffi.Out[Int]) -> (ffi.CInt, Array[Int]) effects { Unsafe }
 extern "C" fn shiki_mlip_eval(_handle: Int, _numbers: Array[Int], _coords: Array[F64], _cell: Array[F64], _pbc: Array[Int], _want_stress: Int, _out: ffi.Out[F64]) -> (ffi.CInt, Array[F64]) effects { Unsafe }

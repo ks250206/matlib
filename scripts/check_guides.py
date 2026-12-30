@@ -28,8 +28,8 @@ for guide in pages:
             (app / "src/main.shiki").write_text(source)
             manifest = '[package]\nname = "sample"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\n'
             for package in packages:
-                if package == "matlib":
-                    manifest += 'matlib = { path = ".." }\n'
+                if package == "zairyo":
+                    manifest += 'zairyo = { path = ".." }\n'
                 elif package == "plot":
                     manifest += 'plot = { git = "%(git)s", rev = "%(rev)s", subdir = "%(subdir)s" }\n' % plot
                 else:

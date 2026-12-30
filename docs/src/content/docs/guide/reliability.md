@@ -5,13 +5,13 @@ description: ワイブル統計、疲労、き裂進展、クリープの測定�
 
 図の生成コマンド（`shiki run manual`）の実行場所は [shiki-ext](https://github.com/ks250206/shiki-ext) のルートです。
 
-`matlib.reliability` は、破壊や寿命の測定を統計的に扱います。
+`zairyo.reliability` は、破壊や寿命の測定を統計的に扱います。
 
 ```shiki
-import matlib.reliability
-import matlib.reliability.creep
-import matlib.reliability.fatigue
-import matlib.reliability.fatigue.{Goodman, Loading, Paris, PowerLaw}
+import zairyo.reliability
+import zairyo.reliability.creep
+import zairyo.reliability.fatigue
+import zairyo.reliability.fatigue.{Goodman, Loading, Paris, PowerLaw}
 
 fn main() -> Result[Unit, String] effects { Console } {
   let show = fn(x: F64, digits: Int) { x.to_fixed(digits).unwrap_or("?") }

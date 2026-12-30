@@ -609,7 +609,7 @@ impl Circuit {
   }
 }
 
-/// Evaluate a matlib circuit at two or more frequencies in input order.
+/// Evaluate a zairyo circuit at two or more frequencies in input order.
 pub fn simulate(circuit: Circuit, frequencies: Array[Quantity[F64, Hz]]) -> Result[Spectrum, String] {
   if frequencies.len() < 2 {
     return Err("expected at least two frequencies")

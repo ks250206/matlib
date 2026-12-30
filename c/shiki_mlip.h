@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /**
- * Shiki MLIP C ABI v1 (matches `matlib.atomistic.mlip`).
+ * Shiki MLIP C ABI v1 (matches `zairyo.atomistic.mlip`).
  *
  * Units:
  *   - coordinates, cell: Angstrom (A)

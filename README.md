@@ -1,23 +1,23 @@
-# Matlib
+# Zairyo
 
-[日本語ガイド](https://ks250206.github.io/matlib/) · [English guide](https://ks250206.github.io/matlib/en/) · [API リファレンス](https://ks250206.github.io/matlib/reference/matlib/) · [設計と移行](DESIGN.md)
+[日本語ガイド](https://ks250206.github.io/zairyo/) · [English guide](https://ks250206.github.io/zairyo/en/) · [API リファレンス](https://ks250206.github.io/zairyo/reference/zairyo/) · [設計と移行](DESIGN.md)
 
-Shiki（式）で実験データを解析し、材料の構造や物性を計算するライブラリです。[shiki-ext の matlib](https://github.com/ks250206/shiki-ext/tree/2706d8481b64353dbedae9495392818fda92e801/matlib) から独立しました。既存の `import matlib.*` はそのまま使えます。
+Shiki（式）で実験データを解析し、材料の構造や物性を計算するライブラリです。名前は「材料」から取りました。以前の名前は `matlib` です。
 
 ## 最初の計算
 
-[Shiki CLI 0.14.0](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.0)（Edition 2026）と Git を使います。既存のアプリでは、旧 `matlib` のパス指定を外して最後のコマンドを実行してください。
+[Shiki CLI 0.14.0](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.0)（Edition 2026）と Git を使います。`matlib` を使っているアプリは、[名前の変更](#matlib-から移行する)の手順で更新してください。
 
 ```sh
 shiki new demo
 cd demo
-shiki add matlib --git https://github.com/ks250206/matlib.git --branch main
+shiki add zairyo --git https://github.com/ks250206/zairyo.git --branch main
 ```
 
 `src/main.shiki` に次のコードを保存し、`shiki run` を実行します。Cu Kα₁ 線の回折ピークから装置幅を補正して見積もった結晶子サイズは `35.9 nm` です。
 
 ```shiki
-import matlib.xrd
+import zairyo.xrd
 
 fn main() -> Result[Unit, String] effects { Console } {
   let peak = xrd.Peak { two_theta_deg: 30.0, fwhm_deg: 0.25, instrument_deg: 0.10 }
@@ -32,6 +32,16 @@ fn main() -> Result[Unit, String] effects { Console } {
 ```sh
 shiki add plot --git https://github.com/ks250206/shiki-ext.git --rev 2706d8481b64353dbedae9495392818fda92e801 --subdir plot
 ```
+
+## `matlib` から移行する
+
+名前だけの変更で、関数と型は同じです。
+
+1. `shiki.toml` の `matlib = { git = "https://github.com/ks250206/matlib.git", ... }` を、`zairyo = { git = "https://github.com/ks250206/zairyo.git", ... }` に変える。`rev` を使う場合は、名前を変えた後のコミットを指定します。
+2. コードの `import matlib.xrd` を `import zairyo.xrd` に変える。
+3. `shiki lock` を実行する。
+
+依存の別名を `matlib` のままにすると、ライブラリ内の `import` を解決できずエラーになります。[shiki-ext に含まれていた版](https://github.com/ks250206/shiki-ext/tree/2706d8481b64353dbedae9495392818fda92e801/matlib)から移る場合も、手順は同じです。
 
 ## 分野別ガイド
 
@@ -55,7 +65,7 @@ python3 scripts/reference.py
 python3 scripts/check_guides.py
 cd docs
 npm ci
-SHIKI_BASE=/matlib/ npm run build
+SHIKI_BASE=/zairyo/ npm run build
 ```
 
 結晶データの再生成だけは、隣に置いた shiki-ext で `compat/build.sh` を実行してから、ここで `python3 scripts/settings.py` を実行します。

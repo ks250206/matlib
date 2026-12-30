@@ -1,9 +1,9 @@
 ---
-title: Matlib 材料科学ガイド
+title: Zairyo 材料科学ガイド
 description: 式で測定値を処理し、材料特性を推定して、残差まで確認します。
 template: splash
 hero:
-  title: 'Matlib <span>材料科学</span>'
+  title: 'Zairyo <span>材料科学</span>'
   tagline: '回折ピークの幅から結晶子サイズとひずみを求める。式の型と標準ライブラリを使って、測定データから推定値と残差の図を作ります。'
   image:
     html: '<img src="./wh.svg" width="800" height="710" alt="4 本の反射を使った Williamson–Hall 解析と残差" />'
@@ -33,7 +33,7 @@ hero:
 
 | パッケージ | 主な内容 |
 | --- | --- |
-| [matlib](./reference/matlib/) | XRD・XPS・EIS・ラマン・結晶・光学・熱力学・速度論・力学・信頼性・集合組織・顕微鏡・電池・原子シミュレーション（`matlib.atomistic`）・CALPHAD 状態図/凝固（`matlib.calphad`）・2D フェーズフィールド（`matlib.phasefield`） |
+| [zairyo](./reference/zairyo/) | XRD・XPS・EIS・ラマン・結晶・光学・熱力学・速度論・力学・信頼性・集合組織・顕微鏡・電池・原子シミュレーション（`zairyo.atomistic`）・CALPHAD 状態図/凝固（`zairyo.calphad`）・2D フェーズフィールド（`zairyo.phasefield`） |
 | [plot](https://ks250206.github.io/shiki-ext/reference/plot/) | 主要論文誌プリセット・汎用 1D/2D プロット・カラーマップ・PDF/EPS/PNG 出力 |
 
 [式の言語ガイド](https://ks250206.github.io/shiki-lang/)
