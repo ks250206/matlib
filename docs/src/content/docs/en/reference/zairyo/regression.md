@@ -57,6 +57,24 @@ pub struct Coefficients { pub values: Array[F64], pub errors: Array[F64], pub sc
 | `errors` | `Array[F64]` | array of floats (e.g. `[1.0, 2.0]`) |
 | `scatter` | `F64` | 64-bit float |
 
+### `Diagnostics`
+
+Correlations and spectral condition number of the column-scaled design.
+
+```shiki
+pub struct Diagnostics {
+  pub fit: Coefficients,
+  pub correlations: Array[Array[F64]],
+  pub condition: F64,
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `fit` | `Coefficients` | `Coefficients` value |
+| `correlations` | `Array[Array[F64]]` | array of array of floats (e.g. `[1.0, 2.0]`) |
+| `condition` | `F64` | 64-bit float |
+
 ### `line`
 
 Fit y = slope × x + intercept by ordinary least squares. Two distinct points suffice.
@@ -84,6 +102,20 @@ pub fn linear(rows: Array[Array[F64]], y: Array[F64]) -> Result[Coefficients, St
 
 - **Call (function):** `regression.linear(rows, y)`
 - **Returns:** `Result[Coefficients, String]` — `Ok` with `Coefficients` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `rows` | `Array[Array[F64]]` | array of array of floats (e.g. `[1.0, 2.0]`) |
+| `y` | `Array[F64]` | Y-axis coordinates |
+
+### `diagnose`
+
+```shiki
+pub fn diagnose(rows: Array[Array[F64]], y: Array[F64]) -> Result[Diagnostics, String]
+```
+
+- **Call (function):** `regression.diagnose(rows, y)`
+- **Returns:** `Result[Diagnostics, String]` — `Ok` with `Diagnostics` value, or `Err(String)` on failure (unwrap with `?`)
 
 | Parameter | Type | Description |
 | --- | --- | --- |

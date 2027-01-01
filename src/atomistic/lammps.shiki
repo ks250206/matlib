@@ -1,0 +1,30 @@
+import atomistic.system.{AtomicSystem}
+
+/// LAMMPS data for units metal, atom_style atomic. Preserve coordinates and use 1-based atom IDs.
+/// Types are assigned by first appearance of each element and mass pair.
+pub fn write_atomic(s: AtomicSystem) -> Result[String, String] {
+  let cell = s.cell.ok_or("LAMMPS data requires a cell")?
+  if s.is_empty() || cell.a.x <= 0.0 || cell.b.y <= 0.0 || cell.c.z <= 0.0 || cell.a.y != 0.0 || cell.a.z != 0.0 || cell.b.x != 0.0 || cell.b.z != 0.0 || cell.c.x != 0.0 || cell.c.y != 0.0 {
+    return Err("expected nonempty axis-aligned positive orthorhombic box")
+  }
+  let symbols = s.symbols()?
+  let mut types: Array[(String, F64)] = []
+  let mut masses: Array[String] = []
+  let mut atoms: Array[String] = []
+  for i in 0..<s.len() {
+    let key = (symbols[i], s.masses[i])
+    if !types.contains(key) {
+      types = types.push(key)
+      masses = masses.push(types.len().to_string() + " " + s.masses[i].to_string() + " # " + symbols[i])
+    }
+    let mut kind = 1
+    for j in 0..<types.len() { if types[j] == key { kind = j + 1 } }
+    let p = s.position(i)?
+    if p.x < 0.0 || p.x >= cell.a.x || p.y < 0.0 || p.y >= cell.b.y || p.z < 0.0 || p.z >= cell.c.z {
+      return Err("atom outside box, wrap or shift explicitly")
+    }
+    atoms = atoms.push([(i + 1).to_string(), kind.to_string(), p.x.to_string(), p.y.to_string(), p.z.to_string()].join(" "))
+  }
+  let header = ["Zairyo atomic data (metal units)", "", s.len().to_string() + " atoms", types.len().to_string() + " atom types", "", "0 " + cell.a.x.to_string() + " xlo xhi", "0 " + cell.b.y.to_string() + " ylo yhi", "0 " + cell.c.z.to_string() + " zlo zhi", "", "Masses", ""]
+  Ok(header.concat(masses).concat(["", "Atoms # atomic", ""]).concat(atoms).join("\n") + "\n")
+}

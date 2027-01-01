@@ -11,6 +11,8 @@ import std.math
   assert kk.is_valid && kk.max_abs_residual_pct < 1.0e-6
   assert (kk.r_inf - 2.0).abs() < 1.0e-8 && (kk.r_elements[2] - 10.0).abs() < 1.0e-8
   let result = eis.compute_drt(s, 1.0e-6, 9)?
+  let errors = eis.drt_noise_sigma(s, 1.0e-6, 9, 0.001, 5, 23)?
+  assert errors.len() == 9 && errors[4] > 0.0
   for value in result.gamma {
     assert value >= 0.0 && value <= result.gamma[4]
   }

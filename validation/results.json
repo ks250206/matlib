@@ -1,0 +1,62 @@
+{
+  "results": {
+    "spacing_A": {
+      "shiki": 0.8460500199558134,
+      "reference": 0.8460500199558133,
+      "relative_tolerance": 1e-09
+    },
+    "two_theta_deg": {
+      "shiki": 131.13973069150347,
+      "reference": 131.13973069150347,
+      "relative_tolerance": 1e-09
+    },
+    "pair_eV": {
+      "shiki": -0.008412736491855312,
+      "reference": -0.008412736491855312,
+      "relative_tolerance": 1e-09
+    },
+    "real_ohm": {
+      "shiki": 9.101698376462755,
+      "reference": 9.101698376462753,
+      "relative_tolerance": 1e-09
+    },
+    "imag_ohm": {
+      "shiki": -2.8593828754685537,
+      "reference": -2.8593828754685533,
+      "relative_tolerance": 1e-09
+    },
+    "discharge_Ah": {
+      "shiki": 0.625,
+      "reference": 0.6249999999999999,
+      "relative_tolerance": 1e-09
+    },
+    "mix_J_mol": {
+      "shiki": -4675.514538806878,
+      "reference": -4675.5355599330815,
+      "relative_tolerance": 1e-05
+    },
+    "hall": {
+      "shiki": 523.0,
+      "reference": 523.0,
+      "relative_tolerance": 1e-09
+    },
+    "operations": {
+      "shiki": 192.0,
+      "reference": 192.0,
+      "relative_tolerance": 1e-09
+    }
+  },
+  "gsas_ii": "dba7ffb13acc41c1d2d8d054c3c0351710fb7b93",
+  "cli": "shiki 0.14.3",
+  "seconds_including_compile": 3.4516938239999035,
+  "peak_child_rss_kib": 319908,
+  "packages": {
+    "numpy": "2.6.0",
+    "ase": "3.30.0",
+    "pymatgen": "2026.10.24",
+    "pycalphad": "0.13.0",
+    "pybamm": "26.12.1.0",
+    "spglib": "2.8.0",
+    "impedance": "1.7.1"
+  }
+}

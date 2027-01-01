@@ -51,6 +51,10 @@ shiki add plot --git https://github.com/ks250206/shiki-ext.git --rev 2706d8481b6
 
 ![充放電曲線、寿命、微分容量、拡散係数、導電率、Ragone プロット](docs/public/battery_suite.svg)
 
+## 測定の不確かさと検証データ
+
+XRDML の測定条件を確認するには `xrd.parse_xrdml_strict` を使います。`xrd.scherrer_estimate` と `xrd.weighted_hall` は線幅の標準不確かさを考慮します。[使い分けと前提](validation/README.md) に、電池・XPS・ラマン・EIS・原子モデルの入力条件と、他のソフトウェアとの[数値比較](validation/results.json)をまとめました。
+
 ## 開発と検証
 
 リポジトリのルートで実行します。ガイドの検証には Python 3.11 以降、サイトのビルドには Node.js 24 を使います。

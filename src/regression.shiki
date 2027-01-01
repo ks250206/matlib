@@ -52,23 +52,57 @@ pub struct Coefficients { pub values: Array[F64], pub errors: Array[F64], pub sc
 /// Fit with one row of the terms xₖ for each observation. Needs more
 /// observations than coefficients. Include 1 as a term for a constant.
 pub fn linear(rows: Array[Array[F64]], y: Array[F64]) -> Result[Coefficients, String] {
+  Ok(diagnose(rows, y)?.fit)
+}
+
+/// Correlations and spectral condition number of the column-scaled design.
+pub struct Diagnostics {
+  pub fit: Coefficients,
+  pub correlations: Array[Array[F64]],
+  pub condition: F64,
+}
+
+pub fn diagnose(rows: Array[Array[F64]], y: Array[F64]) -> Result[Diagnostics, String] {
   let n = rows.len()
   let m = if n > 0 { rows[0].len() } else { 0 }
   if m < 1 || n <= m || y.len() != n || rows.iter().any(fn(r: Array[F64]) { r.len() != m }) || rows.flatten().concat(y).iter().any(fn(v: F64) { !v.is_finite() }) {
     return Err("expected finite observations, more than the coefficients")
   }
-  // Terms scaled to the same size keep the normal matrix well conditioned.
   let size = (0..<m).map(fn(k: Int) { rows.iter().fold(0.0, fn(s: F64, r: Array[F64]) { s.max(r[k].abs()) }) }).collect()
   if size.iter().any(fn(s: F64) { s == 0.0 }) {
     return Err("a term is zero for all observations")
   }
   let scaled = rows.iter().map(fn(r: Array[F64]) { r.div(size) }).collect()
-  let c = la.least_squares(la.from_flat(n, m, scaled.flatten())?, y)?
-  let miss = (0..<n).map(fn(i: Int) { y[i] - (0..<m).fold(0.0, fn(s: F64, k: Int) { s + scaled[i][k] * c[k] }) }).collect()
-  let variance = miss.iter().fold(0.0, fn(s: F64, v: F64) { s + v * v }) / (n - m).to_f64()
-  let normal = (0..<m * m).map(fn(e: Int) { scaled.iter().fold(0.0, fn(s: F64, r: Array[F64]) { s + r[e / m] * r[e % m] }) }).collect()
-  let inverse = la.inv(la.from_flat(m, m, normal)?)?
-  let mut errors: Array[F64] = []
-  for k in 0..<m { errors = errors.push((variance * inverse.get(k, k).unwrap_or(0.0).max(0.0)).sqrt() / size[k]) }
-  Ok(Coefficients { values: c.div(size), errors: errors, scatter: variance.sqrt() })
+  // A = Q R. Each row of R^-1 gives the noise gain of one coefficient.
+  let qr = la.qr(la.from_flat(n, m, scaled.flatten())?)?
+  let inv = la.inv(qr.r)?.to_rows()
+  let q = qr.q.to_rows()
+  let mut rhs: Array[F64] = []
+  for j in 0..<m {
+    let col = q.iter().map(fn(row: Array[F64]) { row[j] }).collect()
+    rhs = rhs.push(math.compensated_dot(col, y)?)
+  }
+  let c = la.solve_upper(qr.r, rhs)?
+  let mut normalized: Array[Array[F64]] = []
+  let mut gain: Array[F64] = []
+  for row in inv {
+    let norm = row.iter().fold(0.0, fn(s: F64, v: F64) { s.hypot(v) })
+    gain = gain.push(norm)
+    normalized = normalized.push(row.iter().map(fn(v: F64) { v / norm }).collect())
+  }
+  let mut residual = 0.0
+  for i in 0..<n { residual = residual.hypot(y[i] - math.compensated_dot(scaled[i], c)?) }
+  let scatter = residual / (n - m).to_f64().sqrt()
+  let mut correlations: Array[Array[F64]] = []
+  for u in normalized {
+    let mut row: Array[F64] = []
+    for v in normalized { row = row.push(math.compensated_dot(u, v)?.max(-1.0).min(1.0)) }
+    correlations = correlations.push(row)
+  }
+  let errors = (0..<m).map(fn(k: Int) { scatter * gain[k] / size[k] }).collect()
+  let values = c.div(size)
+  if values.concat(errors).iter().any(fn(v: F64) { !v.is_finite() }) {
+    return Err("non-finite regression result")
+  }
+  Ok(Diagnostics { fit: Coefficients { values, errors, scatter }, correlations, condition: la.cond(qr.r)? })
 }

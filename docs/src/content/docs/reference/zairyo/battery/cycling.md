@@ -392,3 +392,18 @@ pub fn ragone_points(cycles: Array[SplitCycle], mass_kg: F64, nominal_ah: F64) -
 | `cycles` | `Array[SplitCycle]` | `SplitCycle` 型の配列 |
 | `mass_kg` | `F64` | 実数（倍精度浮動小数点） |
 | `nominal_ah` | `F64` | 実数（倍精度浮動小数点） |
+
+### `parse_arbin_csv`
+
+Strict Arbin CSV export with Test_Time(s), Current(A), Voltage(V). Positive source current charges.
+
+```shiki
+pub fn parse_arbin_csv(text: String) -> Result[Array[TracePoint], String]
+```
+
+- **呼び出し方（関数）:** `cycling.parse_arbin_csv(text)`
+- **戻り値:** `Result[Array[TracePoint], String]` — 成功時は `TracePoint` 型の配列、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `text` | `String` | 対象テキスト文字列 |

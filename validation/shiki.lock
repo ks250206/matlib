@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "abiVersion": 4,
+  "packages": [
+    {
+      "name": "validation",
+      "version": "0.1.0",
+      "source": "root",
+      "sha256": "cd1ad66e76a642f53d5fb9bea9cb9c4650d1abb402192738189e615aeb12108a",
+      "license": null,
+      "effects": [],
+      "dependencies": {
+        "zairyo": 1
+      }
+    },
+    {
+      "name": "zairyo",
+      "version": "0.1.0",
+      "source": "path",
+      "sha256": "0fc8673babc120294abba204899a0265150660d586bbe1f2f9c7c07155e6ef8e",
+      "license": "MIT",
+      "effects": [
+        "Async",
+        "Clock",
+        "FileSystem",
+        "Network",
+        "Process",
+        "Unsafe"
+      ],
+      "dependencies": {
+        "plot": 2
+      }
+    },
+    {
+      "name": "plot",
+      "version": "0.1.0",
+      "source": "git",
+      "sha256": "68d76c602f04e081f00b310b62cc8f5606a84ce8cf5469a3851aa236861839a3",
+      "git": "https://github.com/ks250206/shiki-ext.git",
+      "rev": "2706d8481b64353dbedae9495392818fda92e801",
+      "subdir": "plot",
+      "license": "MIT",
+      "effects": [],
+      "dependencies": {}
+    }
+  ]
+}

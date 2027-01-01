@@ -55,6 +55,24 @@ pub struct Coefficients { pub values: Array[F64], pub errors: Array[F64], pub sc
 | `errors` | `Array[F64]` | 数値の配列（例: `[1.0, 2.0]`） |
 | `scatter` | `F64` | 実数（倍精度浮動小数点） |
 
+### `Diagnostics`
+
+Correlations and spectral condition number of the column-scaled design.
+
+```shiki
+pub struct Diagnostics {
+  pub fit: Coefficients,
+  pub correlations: Array[Array[F64]],
+  pub condition: F64,
+}
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `fit` | `Coefficients` | `Coefficients` 型 |
+| `correlations` | `Array[Array[F64]]` | 数値の配列（例: `[1.0, 2.0]`）の配列 |
+| `condition` | `F64` | 実数（倍精度浮動小数点） |
+
 ### `line`
 
 通常の最小二乗法で y = slope × x + intercept をフィッティングします。異なる2点があれば計算できます。
@@ -81,6 +99,20 @@ pub fn linear(rows: Array[Array[F64]], y: Array[F64]) -> Result[Coefficients, St
 
 - **呼び出し方（関数）:** `regression.linear(rows, y)`
 - **戻り値:** `Result[Coefficients, String]` — 成功時は `Coefficients` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `rows` | `Array[Array[F64]]` | 数値の配列（例: `[1.0, 2.0]`）の配列 |
+| `y` | `Array[F64]` | Y 座標（縦軸）データ |
+
+### `diagnose`
+
+```shiki
+pub fn diagnose(rows: Array[Array[F64]], y: Array[F64]) -> Result[Diagnostics, String]
+```
+
+- **呼び出し方（関数）:** `regression.diagnose(rows, y)`
+- **戻り値:** `Result[Diagnostics, String]` — 成功時は `Diagnostics` 型、失敗時は `Err(String)`（`?` で値を取り出し）
 
 | 引数 | 型 | 説明 |
 | --- | --- | --- |

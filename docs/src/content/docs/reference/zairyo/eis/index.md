@@ -253,6 +253,20 @@ pub struct KramersKronigResult {
 | `max_abs_residual_pct` | `F64` | 実数（倍精度浮動小数点） |
 | `is_valid` | `Bool` | 真偽値（`true` / `false`） |
 
+### `RankedCircuit`
+
+構造体 `RankedCircuit`。
+
+```shiki
+pub struct RankedCircuit { pub index: Int, pub estimate: Estimate, pub aicc: F64 }
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `index` | `Int` | 0 始まりの番号（インデックス） |
+| `estimate` | `Estimate` | `Estimate` 型 |
+| `aicc` | `F64` | 実数（倍精度浮動小数点） |
+
 ### `fit_rc`
 
 ```shiki
@@ -451,6 +465,44 @@ pub fn kramers_kronig_check(s: Spectrum, count: Int, threshold_pct: F64, ind: Bo
 | `cap` | `Bool` | 誤差棒の端キャップ半幅（pt、`0.0` でキャップなし） |
 | `mu_threshold` | `F64` | 実数（倍精度浮動小数点） |
 | `max_rc` | `Int` | 整数 |
+
+### `rank_circuits`
+
+Compare converged circuits with independent equal-variance Gaussian errors in real and imaginary parts.
+Include the fitted noise variance in k. Fail explicitly rather than drop a candidate.
+
+```shiki
+pub fn rank_circuits(candidates: Array[Circuit], rows: Array[Row]) -> Result[Array[RankedCircuit], String]
+```
+
+- **呼び出し方（関数）:** `eis.rank_circuits(candidates, rows)`
+- **戻り値:** `Result[Array[RankedCircuit], String]` — 成功時は `RankedCircuit` 型の配列、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `candidates` | `Array[Circuit]` | `Circuit` 型の配列 |
+| `rows` | `Array[Row]` | `Row` 型の配列 |
+
+### `drt_noise_sigma`
+
+Monte Carlo standard deviations of the DRT coefficients under independent Gaussian
+noise in both impedance components. Frequency grid and regularization remain fixed.
+
+```shiki
+pub fn drt_noise_sigma(s: Spectrum, lambda: F64, count: Int, sigma_ohm: F64, draws: Int, seed: Int) -> Result[Array[F64], String]
+```
+
+- **呼び出し方（関数）:** `eis.drt_noise_sigma(s, lambda, count, sigma_ohm, draws, seed)`
+- **戻り値:** `Result[Array[F64], String]` — 成功時は 数値の配列（例: `[1.0, 2.0]`）、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `s` | `Spectrum` | `Spectrum` 型 |
+| `lambda` | `F64` | 実数（倍精度浮動小数点） |
+| `count` | `Int` | 整数 |
+| `sigma_ohm` | `F64` | 実数（倍精度浮動小数点） |
+| `draws` | `Int` | 整数 |
+| `seed` | `Int` | 再現可能な乱数シード（整数） |
 
 ## `Circuit`
 

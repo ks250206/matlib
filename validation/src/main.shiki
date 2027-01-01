@@ -1,0 +1,40 @@
+import zairyo.spectroscopy
+import zairyo.crystal
+import zairyo.battery
+import zairyo.eis
+import zairyo.calphad
+import zairyo.atomistic.calculator.{CalculationError}
+import zairyo.atomistic.lj.{LennardJones}
+import zairyo.atomistic.system.{AtomicSystem}
+import std.geometry.{Vec3}
+
+fn main() -> Result[Unit, String] effects { Console } {
+  let d = crystal.Lattice.hexagonal(3.0, 5.0)?.d_spacing(1, 2, 3)?
+  println("spacing_A " + d.to_string())
+  println("two_theta_deg " + spectroscopy.bragg_two_theta(d, 1.5406)?.ok_or("unreachable reflection")?.to_string())
+  let group = crystal.SpaceGroup.from_number(225)?
+  println("hall " + group.hall_number.to_string())
+  println("operations " + group.operations.len().to_string())
+  let ar = AtomicSystem.molecule(["Ar", "Ar"], [Vec3.zero(), Vec3.new(0.0, 0.0, 4.2)])?
+  let pair = LennardJones.new(10.0, false)?.with_pair("Ar", "Ar", 0.0104, 3.4)?
+  let e = pair.evaluate(ar, false).map_err(fn(err: CalculationError) { err.message() })?
+  println("pair_eV " + e.energy.to_string())
+  let rc = eis.Circuit.Parallel(eis.Circuit.R(Quantity[F64, Ohm](10.0)), eis.Circuit.C(Quantity[F64, Farad](0.001)))
+  let z = eis.impedance(rc, Quantity[F64, Hz](5.0))?
+  println("real_ohm " + z.real().value().to_string())
+  println("imag_ohm " + z.imag().value().to_string())
+  let curve = [battery.Sample { time_s: 0.0, current_a: 1.25, voltage_v: 4.1 }, battery.Sample { time_s: 1800.0, current_a: 1.25, voltage_v: 3.5 }]
+  println("discharge_Ah " + battery.integrate(curve)?.discharge_ah.to_string())
+  let tdb = """
+ELEMENT AL FCC_A1 26.98 0 0 !
+ELEMENT CU FCC_A1 63.55 0 0 !
+TYPE_DEFINITION % SEQ *!
+PHASE LIQUID % 1 1.0 !
+CONSTITUENT LIQUID :AL,CU: !
+PARAMETER G(LIQUID,AL;0) 298.15 0; 3000 N !
+PARAMETER G(LIQUID,CU;0) 298.15 0; 3000 N !
+"""
+  let model = calphad.Model.new(calphad.Database.parse(tdb)?, "LIQUID", ["AL", "CU"], 1000.0)?.ok_or("missing model")?
+  println("mix_J_mol " + model.molar([0.25, 0.75])?.to_string())
+  Ok(())
+}

@@ -1,3 +1,5 @@
+import std.stats
+import std.random
 import regression
 import std.csv
 import std.numeric
@@ -871,13 +873,28 @@ fn source_from_xml(root: xml.Element, mode: XrdmlRadiation) -> Option[Source] {
 /// First scan of a PANalytical XRDML document. Counts are corrected for
 /// counting time (rates only) and optional beam attenuation.
 pub fn parse_xrdml(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern, String] {
+  read_scan(text, mode, false)
+}
+
+/// Require explicit 2Theta positions, count units, durations for rates and the requested source.
+pub fn parse_xrdml_strict(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern, String] {
+  read_scan(text, mode, true)
+}
+
+fn read_scan(text: String, mode: XrdmlRadiation, strict: Bool) -> Result[ObservedPattern, String] {
   let root = xml.parse(text)?
   let data = match xml_find(root, "dataPoints") { Some(d) => d, None => return Err("missing dataPoints") }
   let mut y = match xml_find(data, "counts") {
     Some(c) => xml_values(c)?,
     None => {
       let el = match xml_find(data, "intensities") { Some(d) => d, None => return Err("missing intensities") }
-      let duration = if el.attr("unit").unwrap_or("") == "counts" { 1.0 } else { xml_number(data, "commonCountingTime").unwrap_or(1.0) }
+      let unit = el.attr("unit").unwrap_or("")
+      if strict && unit != "counts" && unit != "cps" {
+        return Err("expected counts or cps")
+      }
+      let duration = if unit == "counts" { 1.0 } else if strict {
+        xml_number(data, "commonCountingTime").ok_or("missing or invalid counting time")?
+      } else { xml_number(data, "commonCountingTime").unwrap_or(1.0) }
       if duration <= 0.0 {
         return Err("invalid counting time")
       }
@@ -893,16 +910,32 @@ pub fn parse_xrdml(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern
     if factors.len() != 1 && factors.len() != n {
       return Err("invalid number of attenuation factors")
     }
+    if strict && factors.iter().any(fn(f: F64) { f <= 0.0 }) {
+      return Err("nonpositive attenuation factor")
+    }
     for i in 0..<n { y[i] *= factors[i % factors.len()] }
   }
-  let mut pos = xml_find(data, "positions")
+  let mut pos: Option[xml.Element] = None
+  let mut unnamed: Option[xml.Element] = None
   for child in data.children {
     match child {
-      xml.Node.El(c) if c.name.ends_with("positions") && c.attr("axis").unwrap_or("") == "2Theta" => { pos = Some(c) },
+      xml.Node.El(c) if c.name == "positions" || c.name.ends_with(":positions") => {
+        let axis = c.attr("axis").unwrap_or("")
+        if axis == "2Theta" {
+          if strict && pos.is_some() {
+            return Err("ambiguous 2Theta positions")
+          }
+          pos = Some(c)
+        } else if axis == "" { unnamed = Some(c) }
+      },
       _ => (),
     }
   }
-  let p = match pos { Some(el) => el, None => return Err("missing scan positions") }
+  if !strict && pos.is_none() { pos = unnamed }
+  let p = pos.ok_or("missing 2Theta positions")?
+  if strict && p.attr("unit").unwrap_or("deg") != "deg" {
+    return Err("expected 2Theta in degrees")
+  }
   let x = match xml_find(p, "listPositions") {
     Some(el) => xml_values(el)?,
     None => {
@@ -914,11 +947,44 @@ pub fn parse_xrdml(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern
   if x.len() != n || !y.iter().all(fn(v: F64) { v.is_finite() }) {
     return Err("invalid XRDML grid or counts")
   }
+  if x.iter().any(fn(v: F64) { !v.is_finite() }) {
+    return Err("non-finite angle")
+  }
+  if strict {
+    let wl = xml_find(root, "usedWavelength").ok_or("missing usedWavelength")?
+    let key = match mode {
+      XrdmlRadiation.ForceMonochromatic => "kalpha1",
+      XrdmlRadiation.ForceDoublet => "doublet",
+      XrdmlRadiation.FollowIntended => wl.attr("intended").unwrap_or("").to_lower().replace("-", "").replace(" ", "").replace("_", ""),
+    }
+    if key == "kbeta" || key == "kalpha2" {
+      let tag = if key == "kbeta" { "kBeta" } else { "kAlpha2" }
+      if xml_number(wl, tag).is_none() {
+        return Err("missing " + tag)
+      }
+    } else if key == "doublet" || key == "kalpha" || key == "kalpha12" {
+      if xml_number(wl, "kAlpha2").is_none() || xml_number(wl, "ratioKAlpha2KAlpha1").unwrap_or(0.0) <= 0.0 {
+        return Err("doublet requires second wavelength and positive ratio")
+      }
+    } else if key != "kalpha1" {
+      return Err("unknown intended radiation")
+    }
+  }
   let source = source_from_xml(root, mode)
+  if strict && source.is_none() {
+    return Err("missing wavelength")
+  }
   if let Some(src) = source {
     let _ = src.components()?
   }
   let order = (0..<n).map(fn(i: Int) { i }).collect().sort_by_key(fn(i: Int) { x[i] })
+  if strict {
+    for i in 1..<n {
+      if x[order[i]] == x[order[i - 1]] {
+        return Err("duplicate scan angle")
+      }
+    }
+  }
   let counts = y
   Ok(ObservedPattern { two_theta: order.iter().map(fn(i: Int) { x[i] }).collect(), intensity: order.iter().map(fn(i: Int) { counts[i] }).collect(), sigma: None, radiation: source })
 }
@@ -1365,4 +1431,122 @@ pub fn refine_structure(initial: RefinedPhase, cfg: DiffractionConfig, x: Array[
   let metrics = compute_rietveld_metrics(observed, y, weights, vars.len())?
   let result = RietveldResult { phases: [phase], background: p.background, zero_shift: p.zero_shift, two_theta: x, observed: observed, calculated: y, metrics: metrics, fit: fit }
   Ok(StructureFit { phase: p, result: result })
+}
+
+/// Independent one-sigma uncertainties in degrees. Angle, K and wavelength are fixed.
+pub struct MeasuredPeak {
+  pub peak: Peak,
+  pub fwhm_sigma: F64,
+  pub instrument_sigma: F64,
+}
+
+pub struct SizeEstimate {
+  pub nm: F64,
+  pub sigma_nm: F64,
+}
+
+fn relative_width_sigma(p: MeasuredPeak, r: Radiation) -> Result[F64, String] {
+  let w = p.peak.fwhm_deg
+  let b = p.peak.instrument_deg
+  let sw = p.fwhm_sigma
+  let sb = p.instrument_sigma
+  if !(sw.is_finite() && sw >= 0.0 && sb.is_finite() && sb >= 0.0) {
+    return Err("invalid width uncertainties")
+  }
+  let rel = match r.correction {
+    Broadening.Gaussian => (w * sw).hypot(b * sb) / ((w - b) * (w + b)),
+    Broadening.Lorentzian => sw.hypot(sb) / (w - b),
+    Broadening.VoigtApprox => return Err("uncertainty requires Gaussian or Lorentzian correction"),
+  }
+  if !rel.is_finite() {
+    return Err("unresolved broadening")
+  }
+  Ok(rel)
+}
+
+/// First-order uncertainty propagation, valid away from the instrumental resolution limit.
+pub fn scherrer_estimate(p: MeasuredPeak, r: Radiation) -> Result[SizeEstimate, String] {
+  let nm = scherrer_nm(p.peak, r)?
+  let sigma_nm = nm * relative_width_sigma(p, r)?
+  if !sigma_nm.is_finite() {
+    return Err("non-finite size uncertainty")
+  }
+  Ok(SizeEstimate { nm, sigma_nm })
+}
+
+pub struct WeightedHall {
+  pub size: SizeEstimate,
+  pub microstrain: F64,
+  pub strain_sigma: F64,
+  pub intercept: F64,
+  pub intercept_sigma: F64,
+  pub slope_intercept_covariance: F64,
+  pub chi_square: F64,
+  pub dof: Int,
+}
+
+/// Inverse variance fit of corrected widths. Does not model shared calibration errors.
+pub fn weighted_hall(peaks: Array[MeasuredPeak], r: Radiation) -> Result[WeightedHall, String] {
+  let mut xs: Array[F64] = []
+  let mut ys: Array[F64] = []
+  let mut sigma: Array[F64] = []
+  for p in peaks {
+    let (x, y) = coordinates(p.peak, r.correction)?
+    xs = xs.push(x)
+    ys = ys.push(y)
+    sigma = sigma.push(y * relative_width_sigma(p, r)?)
+  }
+  let fit = stats.weighted_linregress(xs, ys, sigma)?
+  let nm = size_nm(r, fit.intercept)?
+  let sigma_nm = nm * (fit.intercept_error / fit.intercept)
+  if !sigma_nm.is_finite() {
+    return Err("non-finite size uncertainty")
+  }
+  Ok(WeightedHall { size: SizeEstimate { nm, sigma_nm }, microstrain: fit.slope, strain_sigma: fit.slope_error, intercept: fit.intercept, intercept_sigma: fit.intercept_error, slope_intercept_covariance: fit.covariance, chi_square: fit.chi_square, dof: peaks.len() - 2 })
+}
+
+/// Percentile 95% confidence interval for the mean of independent repeat measurements in nm.
+pub fn bootstrap_mean_size(sizes_nm: Array[F64], seed: Int, draws: Int) -> Result[(F64, F64), String] {
+  let n = sizes_nm.len()
+  if n < 2 || draws < 100 || draws > 16777216 / n || sizes_nm.iter().any(fn(v: F64) { !v.is_finite() || v <= 0.0 }) {
+    return Err("expected positive repeats and at least 100 resamples within the random sample limit")
+  }
+  let indices = random.integers(seed, n * draws, 0, n)?
+  let mut means: Array[F64] = []
+  for i in 0..<draws {
+    let sample = (0..<n).map(fn(j: Int) { sizes_nm[indices[i * n + j]] }).collect()
+    means = means.push(stats.mean(sample)?)
+  }
+  Ok((stats.quantile(means, 0.025)?, stats.quantile(means, 0.975)?))
+}
+
+pub struct PhaseMatch { pub index: Int, pub matched: Int, pub f1: F64 }
+
+/// Rank candidate peak lists at a common wavelength by one-to-one angle matches.
+/// Ignores intensities and texture. A high score is a screening result only.
+pub fn screen_phases(observed: Array[F64], references: Array[Array[F64]], tolerance_deg: F64) -> Result[Array[PhaseMatch], String] {
+  let valid = fn(v: Array[F64]) { !v.is_empty() && v.iter().all(fn(x: F64) { x > 0.0 && x < 180.0 }) }
+  if !valid(observed) || references.is_empty() || !tolerance_deg.is_finite() || tolerance_deg < 0.0 {
+    return Err("invalid peak list or tolerance")
+  }
+  let a = observed.sorted()
+  let mut out: Array[PhaseMatch] = []
+  for index in 0..<references.len() {
+    if !valid(references[index]) {
+      return Err("invalid reference " + index.to_string())
+    }
+    let b = references[index].sorted()
+    let mut i = 0
+    let mut j = 0
+    let mut matched = 0
+    while i < a.len() && j < b.len() {
+      if (a[i] - b[j]).abs() <= tolerance_deg {
+        matched += 1
+        i += 1
+        j += 1
+      } else if a[i] < b[j] { i += 1 } else { j += 1 }
+    }
+    out = out.push(PhaseMatch { index, matched, f1: 2.0 * matched.to_f64() / (a.len() + b.len()).to_f64() })
+  }
+  Ok(out.sort_by_key(fn(m: PhaseMatch) { -m.f1 }))
 }

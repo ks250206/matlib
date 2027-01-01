@@ -592,6 +592,82 @@ pub struct StructureFit { pub phase: RefinedPhase, pub result: RietveldResult }
 | `phase` | `RefinedPhase` | `RefinedPhase` 型 |
 | `result` | `RietveldResult` | `RietveldResult` 型 |
 
+### `MeasuredPeak`
+
+Independent one-sigma uncertainties in degrees. Angle, K and wavelength are fixed.
+
+```shiki
+pub struct MeasuredPeak {
+  pub peak: Peak,
+  pub fwhm_sigma: F64,
+  pub instrument_sigma: F64,
+}
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `peak` | `Peak` | 回折ピーク情報 |
+| `fwhm_sigma` | `F64` | 実数（倍精度浮動小数点） |
+| `instrument_sigma` | `F64` | 実数（倍精度浮動小数点） |
+
+### `SizeEstimate`
+
+構造体 `SizeEstimate`。
+
+```shiki
+pub struct SizeEstimate {
+  pub nm: F64,
+  pub sigma_nm: F64,
+}
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `nm` | `F64` | 実数（倍精度浮動小数点） |
+| `sigma_nm` | `F64` | 実数（倍精度浮動小数点） |
+
+### `WeightedHall`
+
+構造体 `WeightedHall`。
+
+```shiki
+pub struct WeightedHall {
+  pub size: SizeEstimate,
+  pub microstrain: F64,
+  pub strain_sigma: F64,
+  pub intercept: F64,
+  pub intercept_sigma: F64,
+  pub slope_intercept_covariance: F64,
+  pub chi_square: F64,
+  pub dof: Int,
+}
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `size` | `SizeEstimate` | `SizeEstimate` 型 |
+| `microstrain` | `F64` | 実数（倍精度浮動小数点） |
+| `strain_sigma` | `F64` | 実数（倍精度浮動小数点） |
+| `intercept` | `F64` | 実数（倍精度浮動小数点） |
+| `intercept_sigma` | `F64` | 実数（倍精度浮動小数点） |
+| `slope_intercept_covariance` | `F64` | 実数（倍精度浮動小数点） |
+| `chi_square` | `F64` | 実数（倍精度浮動小数点） |
+| `dof` | `Int` | 整数 |
+
+### `PhaseMatch`
+
+構造体 `PhaseMatch`。
+
+```shiki
+pub struct PhaseMatch { pub index: Int, pub matched: Int, pub f1: F64 }
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `index` | `Int` | 0 始まりの番号（インデックス） |
+| `matched` | `Int` | 整数 |
+| `f1` | `F64` | 実数（倍精度浮動小数点） |
+
 ### `cu_ka1`
 
 Cu Kα₁ 線、K = 0.9、ガウス型の装置広がり。
@@ -1084,6 +1160,22 @@ pub fn parse_xrdml(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern
 | `text` | `String` | 対象テキスト文字列 |
 | `mode` | `XrdmlRadiation` | 動作モードの指定 |
 
+### `parse_xrdml_strict`
+
+Require explicit 2Theta positions, count units, durations for rates and the requested source.
+
+```shiki
+pub fn parse_xrdml_strict(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern, String]
+```
+
+- **呼び出し方（関数）:** `xrd.parse_xrdml_strict(text, mode)`
+- **戻り値:** `Result[ObservedPattern, String]` — 成功時は `ObservedPattern` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `text` | `String` | 対象テキスト文字列 |
+| `mode` | `XrdmlRadiation` | 動作モードの指定 |
+
 ### `evaluate_reflections`
 
 同じミラー指数を保持したまま、新しいセルに対して面間隔を再計算します。粉末強度は 2 つのビイフット対（Bijvoet mates）の平均を用います。
@@ -1157,6 +1249,73 @@ pub fn refine_structure(initial: RefinedPhase, cfg: DiffractionConfig, x: Array[
 | `observed` | `Array[F64]` | 数値の配列（例: `[1.0, 2.0]`） |
 | `flags` | `RefinementFlags` | `RefinementFlags` 型 |
 | `options` | `RietveldOptions` | アルゴリズムの収束条件・動作オプション |
+
+### `scherrer_estimate`
+
+First-order uncertainty propagation, valid away from the instrumental resolution limit.
+
+```shiki
+pub fn scherrer_estimate(p: MeasuredPeak, r: Radiation) -> Result[SizeEstimate, String]
+```
+
+- **呼び出し方（関数）:** `xrd.scherrer_estimate(p, r)`
+- **戻り値:** `Result[SizeEstimate, String]` — 成功時は `SizeEstimate` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `p` | `MeasuredPeak` | `MeasuredPeak` 型 |
+| `r` | `Radiation` | 対象矩形または半径・動径座標 |
+
+### `weighted_hall`
+
+Inverse variance fit of corrected widths. Does not model shared calibration errors.
+
+```shiki
+pub fn weighted_hall(peaks: Array[MeasuredPeak], r: Radiation) -> Result[WeightedHall, String]
+```
+
+- **呼び出し方（関数）:** `xrd.weighted_hall(peaks, r)`
+- **戻り値:** `Result[WeightedHall, String]` — 成功時は `WeightedHall` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `peaks` | `Array[MeasuredPeak]` | 回折ピークの配列 |
+| `r` | `Radiation` | 対象矩形または半径・動径座標 |
+
+### `bootstrap_mean_size`
+
+Percentile 95% confidence interval for the mean of independent repeat measurements in nm.
+
+```shiki
+pub fn bootstrap_mean_size(sizes_nm: Array[F64], seed: Int, draws: Int) -> Result[(F64, F64), String]
+```
+
+- **呼び出し方（関数）:** `xrd.bootstrap_mean_size(sizes_nm, seed, draws)`
+- **戻り値:** `Result[(F64, F64), String]` — 成功時は 2 要素のタプル、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `sizes_nm` | `Array[F64]` | 数値の配列（例: `[1.0, 2.0]`） |
+| `seed` | `Int` | 再現可能な乱数シード（整数） |
+| `draws` | `Int` | 整数 |
+
+### `screen_phases`
+
+Rank candidate peak lists at a common wavelength by one-to-one angle matches.
+Ignores intensities and texture. A high score is a screening result only.
+
+```shiki
+pub fn screen_phases(observed: Array[F64], references: Array[Array[F64]], tolerance_deg: F64) -> Result[Array[PhaseMatch], String]
+```
+
+- **呼び出し方（関数）:** `xrd.screen_phases(observed, references, tolerance_deg)`
+- **戻り値:** `Result[Array[PhaseMatch], String]` — 成功時は `PhaseMatch` 型の配列、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `observed` | `Array[F64]` | 数値の配列（例: `[1.0, 2.0]`） |
+| `references` | `Array[Array[F64]]` | 数値の配列（例: `[1.0, 2.0]`）の配列 |
+| `tolerance_deg` | `F64` | 実数（倍精度浮動小数点） |
 
 ## `AnomalousDispersion`
 

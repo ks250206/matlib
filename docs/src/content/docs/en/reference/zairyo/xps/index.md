@@ -565,6 +565,24 @@ pub fn tougaard_cross_section(loss: F64, params: TougaardParams) -> F64
 | `loss` | `F64` | 64-bit float |
 | `params` | `TougaardParams` | `TougaardParams` value |
 
+### `fit_shared_states`
+
+Joint least squares across spectral regions with shared nonnegative state abundances.
+Each state supplies one calibrated reference per region, including sensitivity and branching ratios.
+Spectra and references must be background subtracted. Reject incompatible unconstrained solutions.
+
+```shiki
+pub fn fit_shared_states(regions: Array[Spectrum], states: Array[Array[Spectrum]]) -> Result[zairyo.regression.Diagnostics, String]
+```
+
+- **Call (function):** `xps.fit_shared_states(regions, states)`
+- **Returns:** `Result[zairyo.regression.Diagnostics, String]` — `Ok` with `Diagnostics` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `regions` | `Array[Spectrum]` | array of `Spectrum` value |
+| `states` | `Array[Array[Spectrum]]` | array of array of `Spectrum` value |
+
 ## `Spectrum`
 
 Associated functions (`Spectrum.fn_name(...)`) and methods (`value.method(...)`) on `Spectrum`.
