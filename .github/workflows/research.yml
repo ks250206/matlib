@@ -1,0 +1,55 @@
+name: Research verification
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SHIKI_FRONTEND: stage0
+      PYBAMM_DISABLE_TELEMETRY: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install Shiki 0.14.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          pkg=shiki-0.14.3-x86_64-unknown-linux-gnu
+          curl -fLSsO "https://github.com/ks250206/shiki-lang/releases/download/v0.14.3/$pkg.zip"
+          echo "e2082277c045bcc45dc8e8f962166479e806009669a1e4b276796da3272549c4  $pkg.zip" | sha256sum -c -
+          unzip -q "$pkg.zip"
+          echo "$PWD/$pkg" >> "$GITHUB_PATH"
+      - name: Library and guide tests
+        run: |
+          shiki lock
+          shiki fmt --check .
+          shiki check
+          shiki lint
+          shiki test --timeout-ms 180000
+          python3 scripts/reference.py
+          python3 scripts/check_guides.py
+      - name: Compare scientific fixtures
+        env:
+          MAX_SECONDS: 60
+          MAX_RSS_KIB: 1048576
+        run: |
+          python3 -m venv "$RUNNER_TEMP/verification"
+          source "$RUNNER_TEMP/verification/bin/activate"
+          python -m pip install -r validation/requirements.txt
+          git clone --no-checkout --filter=blob:none https://github.com/AdvancedPhotonSource/GSAS-II.git "$RUNNER_TEMP/gsas"
+          git -C "$RUNNER_TEMP/gsas" checkout --detach dba7ffb13acc41c1d2d8d054c3c0351710fb7b93
+          PYTHONPATH="$RUNNER_TEMP/gsas" python validation/compare.py
+      - name: Verify generated references
+        run: |
+          git diff --exit-code -- docs/src/content/docs
+          test -z "$(git ls-files --others --exclude-standard docs/src/content/docs)"
+      - name: Check public declarations
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_api.py "${{ github.event.pull_request.base.sha }}"

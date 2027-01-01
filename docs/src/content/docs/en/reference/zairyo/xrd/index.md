@@ -594,6 +594,82 @@ pub struct StructureFit { pub phase: RefinedPhase, pub result: RietveldResult }
 | `phase` | `RefinedPhase` | `RefinedPhase` value |
 | `result` | `RietveldResult` | `RietveldResult` value |
 
+### `MeasuredPeak`
+
+Independent one-sigma uncertainties in degrees. Angle, K and wavelength are fixed.
+
+```shiki
+pub struct MeasuredPeak {
+  pub peak: Peak,
+  pub fwhm_sigma: F64,
+  pub instrument_sigma: F64,
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `peak` | `Peak` | Diffraction peak specification |
+| `fwhm_sigma` | `F64` | 64-bit float |
+| `instrument_sigma` | `F64` | 64-bit float |
+
+### `SizeEstimate`
+
+Struct `SizeEstimate`.
+
+```shiki
+pub struct SizeEstimate {
+  pub nm: F64,
+  pub sigma_nm: F64,
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `nm` | `F64` | 64-bit float |
+| `sigma_nm` | `F64` | 64-bit float |
+
+### `WeightedHall`
+
+Struct `WeightedHall`.
+
+```shiki
+pub struct WeightedHall {
+  pub size: SizeEstimate,
+  pub microstrain: F64,
+  pub strain_sigma: F64,
+  pub intercept: F64,
+  pub intercept_sigma: F64,
+  pub slope_intercept_covariance: F64,
+  pub chi_square: F64,
+  pub dof: Int,
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `size` | `SizeEstimate` | `SizeEstimate` value |
+| `microstrain` | `F64` | 64-bit float |
+| `strain_sigma` | `F64` | 64-bit float |
+| `intercept` | `F64` | 64-bit float |
+| `intercept_sigma` | `F64` | 64-bit float |
+| `slope_intercept_covariance` | `F64` | 64-bit float |
+| `chi_square` | `F64` | 64-bit float |
+| `dof` | `Int` | integer |
+
+### `PhaseMatch`
+
+Struct `PhaseMatch`.
+
+```shiki
+pub struct PhaseMatch { pub index: Int, pub matched: Int, pub f1: F64 }
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `index` | `Int` | Zero-based index |
+| `matched` | `Int` | integer |
+| `f1` | `F64` | 64-bit float |
+
 ### `cu_ka1`
 
 Cu Kα₁ radiation, K = 0.9 and Gaussian instrumental broadening.
@@ -1090,6 +1166,22 @@ pub fn parse_xrdml(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern
 | `text` | `String` | Input text string |
 | `mode` | `XrdmlRadiation` | Mode selector |
 
+### `parse_xrdml_strict`
+
+Require explicit 2Theta positions, count units, durations for rates and the requested source.
+
+```shiki
+pub fn parse_xrdml_strict(text: String, mode: XrdmlRadiation) -> Result[ObservedPattern, String]
+```
+
+- **Call (function):** `xrd.parse_xrdml_strict(text, mode)`
+- **Returns:** `Result[ObservedPattern, String]` — `Ok` with `ObservedPattern` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `String` | Input text string |
+| `mode` | `XrdmlRadiation` | Mode selector |
+
 ### `evaluate_reflections`
 
 Recompute spacings for a new cell and retain the same Miller indices.
@@ -1166,6 +1258,73 @@ pub fn refine_structure(initial: RefinedPhase, cfg: DiffractionConfig, x: Array[
 | `observed` | `Array[F64]` | array of floats (e.g. `[1.0, 2.0]`) |
 | `flags` | `RefinementFlags` | `RefinementFlags` value |
 | `options` | `RietveldOptions` | Solver convergence and configuration options |
+
+### `scherrer_estimate`
+
+First-order uncertainty propagation, valid away from the instrumental resolution limit.
+
+```shiki
+pub fn scherrer_estimate(p: MeasuredPeak, r: Radiation) -> Result[SizeEstimate, String]
+```
+
+- **Call (function):** `xrd.scherrer_estimate(p, r)`
+- **Returns:** `Result[SizeEstimate, String]` — `Ok` with `SizeEstimate` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `p` | `MeasuredPeak` | `MeasuredPeak` value |
+| `r` | `Radiation` | Clipping rectangle or radial coordinate |
+
+### `weighted_hall`
+
+Inverse variance fit of corrected widths. Does not model shared calibration errors.
+
+```shiki
+pub fn weighted_hall(peaks: Array[MeasuredPeak], r: Radiation) -> Result[WeightedHall, String]
+```
+
+- **Call (function):** `xrd.weighted_hall(peaks, r)`
+- **Returns:** `Result[WeightedHall, String]` — `Ok` with `WeightedHall` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `peaks` | `Array[MeasuredPeak]` | List of diffraction peaks |
+| `r` | `Radiation` | Clipping rectangle or radial coordinate |
+
+### `bootstrap_mean_size`
+
+Percentile 95% confidence interval for the mean of independent repeat measurements in nm.
+
+```shiki
+pub fn bootstrap_mean_size(sizes_nm: Array[F64], seed: Int, draws: Int) -> Result[(F64, F64), String]
+```
+
+- **Call (function):** `xrd.bootstrap_mean_size(sizes_nm, seed, draws)`
+- **Returns:** `Result[(F64, F64), String]` — `Ok` with 2-element tuple, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `sizes_nm` | `Array[F64]` | array of floats (e.g. `[1.0, 2.0]`) |
+| `seed` | `Int` | Deterministic RNG seed |
+| `draws` | `Int` | integer |
+
+### `screen_phases`
+
+Rank candidate peak lists at a common wavelength by one-to-one angle matches.
+Ignores intensities and texture. A high score is a screening result only.
+
+```shiki
+pub fn screen_phases(observed: Array[F64], references: Array[Array[F64]], tolerance_deg: F64) -> Result[Array[PhaseMatch], String]
+```
+
+- **Call (function):** `xrd.screen_phases(observed, references, tolerance_deg)`
+- **Returns:** `Result[Array[PhaseMatch], String]` — `Ok` with array of `PhaseMatch` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `observed` | `Array[F64]` | array of floats (e.g. `[1.0, 2.0]`) |
+| `references` | `Array[Array[F64]]` | array of array of floats (e.g. `[1.0, 2.0]`) |
+| `tolerance_deg` | `F64` | 64-bit float |
 
 ## `AnomalousDispersion`
 

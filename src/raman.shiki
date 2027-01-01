@@ -1,3 +1,4 @@
+import discovery
 import std.integrate
 import std.numeric
 import std.signal
@@ -324,4 +325,12 @@ pub fn batch_fit_gaussian_map(x: Array[F64], spectra: Array[Array[F64]], initial
     backgrounds = backgrounds.push(fit.values[3])
   }
   Ok(GaussianMapFitResult { amplitudes: amplitudes, centers_cm1: centers, fwhms_cm1: widths, backgrounds: backgrounds, backend: "cpu" })
+}
+
+/// Standardized PCA of a Raman map. Rows retain scan order, columns share a shift grid.
+pub fn map_pca(spectra: Array[RamanSpectrum], components: Int) -> Result[discovery.PcaResult, String] {
+  if spectra.len() < 2 || spectra.iter().any(fn(s: RamanSpectrum) { s.laser_nm != spectra[0].laser_nm || s.shift_cm1 != spectra[0].shift_cm1 }) {
+    return Err("expected spectra at the same laser wavelength and shifts")
+  }
+  discovery.fit_pca(spectra.iter().map(fn(s: RamanSpectrum) { s.intensity }).collect(), components)
 }

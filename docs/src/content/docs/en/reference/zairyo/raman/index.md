@@ -381,6 +381,22 @@ pub fn batch_fit_gaussian_map(x: Array[F64], spectra: Array[Array[F64]], initial
 | `initial` | `Array[(F64, F64, F64, F64)]` | array of 4-element tuple |
 | `max_iter` | `Int` | integer |
 
+### `map_pca`
+
+Standardized PCA of a Raman map. Rows retain scan order, columns share a shift grid.
+
+```shiki
+pub fn map_pca(spectra: Array[RamanSpectrum], components: Int) -> Result[zairyo.discovery.PcaResult, String]
+```
+
+- **Call (function):** `raman.map_pca(spectra, components)`
+- **Returns:** `Result[zairyo.discovery.PcaResult, String]` — `Ok` with `PcaResult` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `spectra` | `Array[RamanSpectrum]` | array of `RamanSpectrum` value |
+| `components` | `Int` | Component (element) names |
+
 ## `RamanPeakSpec`
 
 Associated functions (`RamanPeakSpec.fn_name(...)`) and methods (`value.method(...)`) on `RamanPeakSpec`.

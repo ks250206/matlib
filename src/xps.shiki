@@ -1,3 +1,4 @@
+import regression
 import std.csv
 import xps.profiles
 pub import xps.profiles.{Lineshape, PeakSpec, add_spin_orbit_doublet, eval_lineshape, gaussian, lorentzian, gl_profile, sgl_profile, asymmetric_gl_profile, faddeeva, erf, erfc, erfcx, doniach_sunjic_raw, doniach_sunjic_voigt, voigt_profile, voigt_fwhm}
@@ -802,3 +803,29 @@ pub const DOUBLET_RATIO_D: F64 = 0.6666666666666666
 pub const DOUBLET_RATIO_F: F64 = 0.75
 
 pub const DOUBLET_RATIO_P: F64 = 0.5
+
+/// Joint least squares across spectral regions with shared nonnegative state abundances.
+/// Each state supplies one calibrated reference per region, including sensitivity and branching ratios.
+/// Spectra and references must be background subtracted. Reject incompatible unconstrained solutions.
+pub fn fit_shared_states(regions: Array[Spectrum], states: Array[Array[Spectrum]]) -> Result[regression.Diagnostics, String] {
+  if regions.is_empty() || states.is_empty() || states.iter().any(fn(refs: Array[Spectrum]) { refs.len() != regions.len() }) {
+    return Err("expected one reference per state and region")
+  }
+  let mut rows: Array[Array[F64]] = []
+  let mut counts: Array[F64] = []
+  for i in 0..<regions.len() {
+    let s = regions[i]
+    if states.iter().any(fn(refs: Array[Spectrum]) { refs[i].energy != s.energy }) {
+      return Err("unaligned XPS reference grid")
+    }
+    for j in 0..<s.len() {
+      rows = rows.push(states.iter().map(fn(refs: Array[Spectrum]) { refs[i].counts[j] }).collect())
+    }
+    counts = counts.concat(s.counts)
+  }
+  let result = regression.diagnose(rows, counts)?
+  if result.fit.values.iter().any(fn(v: F64) { v < 0.0 }) {
+    return Err("negative abundance: check references and background")
+  }
+  Ok(result)
+}

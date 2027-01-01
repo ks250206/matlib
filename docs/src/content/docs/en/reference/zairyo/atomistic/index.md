@@ -48,6 +48,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 | [`extxyz`](./extxyz/) | Reader and writer for Extended XYZ (`.extxyz`) structures and multi-frame trajectories. |
 | [`hdf5`](./hdf5/) | Pure-Shiki `std.hdf5` readers for H5MD trajectories (`read_h5md_frames`) and Phonopy `mesh.hdf5` / `band.hdf5` (`read_phonopy_mesh` / `read_phonopy_bands`) without Python. |
 | [`ipi`](./ipi/) | Persistent TCP i-PI binary wire protocol server (`IpiServer`), reference client (`serve_client`), packet codecs, and atomic-unit conversions for Quantum ESPRESSO (`pw.x --ipi`) and LAMMPS (`fix ipi`). |
+| [`lammps`](./lammps/) |  |
 | [`lj`](./lj/) | Pairwise Lennard-Jones potential with optional potential shift, providing energies, analytical forces, and virial stress. |
 | [`md`](./md/) | Molecular dynamics engine with velocity Verlet integration, NVE and NVT (Langevin/Bussi) thermostats, velocity initialization, and JSON checkpointing. (1 submodule) |
 | [`mlip`](./mlip/) | Machine-learning interatomic potential (MLIP) C ABI v1 bridge (`with_c_model`, `eval_c_handle`, `pack_inputs`, `unpack_output`, `c_policy_json`) and WIT memory/step budget helpers. |

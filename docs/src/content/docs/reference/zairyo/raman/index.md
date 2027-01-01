@@ -380,6 +380,22 @@ pub fn batch_fit_gaussian_map(x: Array[F64], spectra: Array[Array[F64]], initial
 | `initial` | `Array[(F64, F64, F64, F64)]` | 4 要素のタプルの配列 |
 | `max_iter` | `Int` | 整数 |
 
+### `map_pca`
+
+Standardized PCA of a Raman map. Rows retain scan order, columns share a shift grid.
+
+```shiki
+pub fn map_pca(spectra: Array[RamanSpectrum], components: Int) -> Result[zairyo.discovery.PcaResult, String]
+```
+
+- **呼び出し方（関数）:** `raman.map_pca(spectra, components)`
+- **戻り値:** `Result[zairyo.discovery.PcaResult, String]` — 成功時は `PcaResult` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `spectra` | `Array[RamanSpectrum]` | `RamanSpectrum` 型の配列 |
+| `components` | `Int` | 対象成分（元素）名の指定 |
+
 ## `RamanPeakSpec`
 
 `RamanPeakSpec` 型の関連関数（`RamanPeakSpec.関数名(...)`）およびメソッド（`値.メソッド名(...)`）です。

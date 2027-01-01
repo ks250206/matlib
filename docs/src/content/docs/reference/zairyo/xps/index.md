@@ -565,6 +565,24 @@ pub fn tougaard_cross_section(loss: F64, params: TougaardParams) -> F64
 | `loss` | `F64` | 実数（倍精度浮動小数点） |
 | `params` | `TougaardParams` | `TougaardParams` 型 |
 
+### `fit_shared_states`
+
+Joint least squares across spectral regions with shared nonnegative state abundances.
+Each state supplies one calibrated reference per region, including sensitivity and branching ratios.
+Spectra and references must be background subtracted. Reject incompatible unconstrained solutions.
+
+```shiki
+pub fn fit_shared_states(regions: Array[Spectrum], states: Array[Array[Spectrum]]) -> Result[zairyo.regression.Diagnostics, String]
+```
+
+- **呼び出し方（関数）:** `xps.fit_shared_states(regions, states)`
+- **戻り値:** `Result[zairyo.regression.Diagnostics, String]` — 成功時は `Diagnostics` 型、失敗時は `Err(String)`（`?` で値を取り出し）
+
+| 引数 | 型 | 説明 |
+| --- | --- | --- |
+| `regions` | `Array[Spectrum]` | `Spectrum` 型の配列 |
+| `states` | `Array[Array[Spectrum]]` | `Spectrum` 型の配列の配列 |
+
 ## `Spectrum`
 
 `Spectrum` 型の関連関数（`Spectrum.関数名(...)`）およびメソッド（`値.メソッド名(...)`）です。

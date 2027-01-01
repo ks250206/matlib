@@ -48,6 +48,7 @@ fn main() -> Result[Unit, String] effects { Console } {
 | [`extxyz`](./extxyz/) | Extended XYZ（`.extxyz`）形式の単一構造・複数フレーム軌跡の読み込みと書き出しを行います。 |
 | [`hdf5`](./hdf5/) | 純 Shiki の `std.hdf5` を用いて、H5MD 軌跡（`read_h5md_frames`）や Phonopy の `mesh.hdf5` / `band.hdf5`（`read_phonopy_mesh` / `read_phonopy_bands`）を Python なしで直接読み込みます。 |
 | [`ipi`](./ipi/) | Quantum ESPRESSO（`pw.x --ipi`）や LAMMPS（`fix ipi`）と永続 TCP ソケットで接続する i-PI バイナリプロトコルのサーバー（`IpiServer`）・テストクライアント（`serve_client`）・単位換算を提供します。 |
+| [`lammps`](./lammps/) |  |
 | [`lj`](./lj/) | シフト/カットオフ付き Lennard-Jones 2 体ポテンシャル（エネルギー・力・ビリアル応力）を提供します。 |
 | [`md`](./md/) | 速度 Verlet 積分による分子動力学（NVE・Langevin/Bussi NVT 熱浴・Maxwell–Boltzmann 初期速度・チェックポイント再開）を実行します。（サブモジュール 1 件） |
 | [`mlip`](./mlip/) | 機械学習原子間ポテンシャル（MLIP）および C 共有ライブラリ向けの C ABI v1 接続（`with_c_model` / `eval_c_handle` / `pack_inputs` / `unpack_output` / `c_policy_json`）と WIT 予算ヘルパーを提供します。 |

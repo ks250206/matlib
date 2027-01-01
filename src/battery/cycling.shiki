@@ -652,3 +652,45 @@ pub fn ragone_points(cycles: Array[SplitCycle], mass_kg: F64, nominal_ah: F64) -
   }
   Ok(out)
 }
+
+/// Strict Arbin CSV export with Test_Time(s), Current(A), Voltage(V). Positive source current charges.
+pub fn parse_arbin_csv(text: String) -> Result[Array[TracePoint], String] {
+  let lines = text.lines()
+  if lines.len() < 3 {
+    return Err("missing Arbin header or data")
+  }
+  let header = lines[0].split(",").iter().map(fn(s: String) { s.trim().replace("\"", "") }).collect()
+  let mut indices: Array[Int] = []
+  for key in ["Test_Time(s)", "Current(A)", "Voltage(V)"] {
+    let hits = (0..<header.len()).filter(fn(i: Int) { header[i] == key }).collect()
+    if hits.len() != 1 {
+      return Err("expected exactly one " + key)
+    }
+    indices = indices.push(hits[0])
+  }
+  let mut out: Array[TracePoint] = []
+  for i in 1..<lines.len() {
+    if lines[i].trim().is_empty() { continue }
+    let fields = lines[i].split(",")
+    let err = "invalid Arbin row " + (i + 1).to_string()
+    if fields.len() != header.len() {
+      return Err(err)
+    }
+    let mut values: Array[F64] = []
+    for k in indices {
+      let v = fields[k].trim().to_f64().ok_or(err)?
+      if !v.is_finite() {
+        return Err(err)
+      }
+      values = values.push(v)
+    }
+    if values[0] < 0.0 || values[2] < 0.0 || (!out.is_empty() && values[0] <= out[out.len() - 1].time_s) {
+      return Err(err)
+    }
+    out = out.push(TracePoint { time_s: values[0], current_a: -values[1], voltage_v: values[2], temp_c: None })
+  }
+  if out.len() < 2 {
+    return Err("insufficient Arbin data")
+  }
+  Ok(out)
+}

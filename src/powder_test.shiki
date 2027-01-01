@@ -4,6 +4,13 @@ import crystal as cell
 
 @test fn xrdml_scan() -> Result[Unit, String] {
   let doc = "<xrdMeasurements><usedWavelength intended='K-Alpha 1'><kAlpha1>1.5406</kAlpha1><kAlpha2>1.5444</kAlpha2></usedWavelength><dataPoints><positions axis='Omega'><startPosition>1</startPosition></positions><positions axis='2Theta'><startPosition>24</startPosition><endPosition>20</endPosition></positions><commonCountingTime>2.5</commonCountingTime><intensities unit='cps'>2 4 3</intensities><beamAttenuationFactors>2 2 4</beamAttenuationFactors></dataPoints></xrdMeasurements>"
+  let mode = xrd.XrdmlRadiation.FollowIntended
+  assert xrd.parse_xrdml_strict(doc, mode)?.intensity == [30.0, 20.0, 10.0]
+  assert xrd.parse_xrdml_strict(doc.replace("2Theta", "Omega"), mode).is_err()
+  assert xrd.parse_xrdml_strict(doc.replace("2.5", "bad"), mode).is_err()
+  assert xrd.parse_xrdml_strict(doc.replace("K-Alpha 1", "K-Beta"), mode).is_err()
+  assert xrd.parse_xrdml_strict(doc.replace("cps", "unknown"), mode).is_err()
+  assert xrd.parse_xrdml_strict(doc, xrd.XrdmlRadiation.ForceDoublet).is_err()
   let scan = xrd.parse_xrdml(doc, xrd.XrdmlRadiation.FollowIntended)?
   assert scan.two_theta == [20.0, 22.0, 24.0] && scan.intensity == [30.0, 20.0, 10.0]
   assert scan.radiation.unwrap().components()?.len() == 1

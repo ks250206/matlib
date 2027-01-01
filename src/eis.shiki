@@ -1,4 +1,6 @@
 // Adapted from ks250206/shiki-lang 915f2b5, MIT (see LICENSE).
+import std.random
+import std.stats
 import std.numeric
 import std.math
 import std.linalg
@@ -834,4 +836,53 @@ pub fn kramers_kronig_check(s: Spectrum, count: Int, threshold_pct: F64, ind: Bo
     result = lin_kk(s, j, threshold_pct, ind, cap)?
   }
   Ok(result)
+}
+
+pub struct RankedCircuit { pub index: Int, pub estimate: Estimate, pub aicc: F64 }
+
+/// Compare converged circuits with independent equal-variance Gaussian errors in real and imaginary parts.
+/// Include the fitted noise variance in k. Fail explicitly rather than drop a candidate.
+pub fn rank_circuits(candidates: Array[Circuit], rows: Array[Row]) -> Result[Array[RankedCircuit], String] {
+  if candidates.is_empty() {
+    return Err("expected candidate circuits")
+  }
+  let n = (rows.len() * 2).to_f64()
+  let mut scored: Array[RankedCircuit] = []
+  for i in 0..<candidates.len() {
+    let k = plan(candidates[i])?.values.len().to_f64() + 1.0
+    if n <= k + 1.0 {
+      return Err("insufficient data for AICc")
+    }
+    let estimate = fit(candidates[i], rows, Weighting.Uniform)?
+    let rms = estimate.rms.value()
+    if !(rms > 0.0 && rms.is_finite()) {
+      return Err("AICc requires nonzero noise")
+    }
+    let aicc = n * (2.0 * rms.ln() - math.ln2()) + 2.0 * k + 2.0 * k * (k + 1.0) / (n - k - 1.0)
+    scored = scored.push(RankedCircuit { index: i, estimate, aicc })
+  }
+  Ok(scored.sort_by_key(fn(c: RankedCircuit) { c.aicc }))
+}
+
+/// Monte Carlo standard deviations of the DRT coefficients under independent Gaussian
+/// noise in both impedance components. Frequency grid and regularization remain fixed.
+pub fn drt_noise_sigma(s: Spectrum, lambda: F64, count: Int, sigma_ohm: F64, draws: Int, seed: Int) -> Result[Array[F64], String] {
+  let n = s.length()
+  if n < 2 || draws < 2 || draws > 8388608 / n || !sigma_ohm.is_finite() || sigma_ohm <= 0.0 {
+    return Err("invalid DRT noise experiment")
+  }
+  let noise = random.normal(seed, 2 * n * draws, 0.0, sigma_ohm)?
+  let hz = s.points.iter().map(fn(p: Point) { p.frequency_hz }).collect()
+  let mut samples: Array[Array[F64]] = []
+  for d in 0..<draws {
+    let re = (0..<n).map(fn(i: Int) { s.points[i].real_ohm + noise[2 * (d * n + i)] }).collect()
+    let im = (0..<n).map(fn(i: Int) { s.points[i].imag_ohm + noise[2 * (d * n + i) + 1] }).collect()
+    samples = samples.push(compute_drt(Spectrum.new(hz, re, im)?, lambda, count)?.gamma)
+  }
+  let mut errors: Array[F64] = []
+  let data = samples
+  for j in 0..<count {
+    errors = errors.push(stats.std(data.iter().map(fn(g: Array[F64]) { g[j] }).collect(), 1)?)
+  }
+  Ok(errors)
 }

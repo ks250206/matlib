@@ -401,3 +401,18 @@ pub fn ragone_points(cycles: Array[SplitCycle], mass_kg: F64, nominal_ah: F64) -
 | `cycles` | `Array[SplitCycle]` | array of `SplitCycle` value |
 | `mass_kg` | `F64` | 64-bit float |
 | `nominal_ah` | `F64` | 64-bit float |
+
+### `parse_arbin_csv`
+
+Strict Arbin CSV export with Test_Time(s), Current(A), Voltage(V). Positive source current charges.
+
+```shiki
+pub fn parse_arbin_csv(text: String) -> Result[Array[TracePoint], String]
+```
+
+- **Call (function):** `cycling.parse_arbin_csv(text)`
+- **Returns:** `Result[Array[TracePoint], String]` — `Ok` with array of `TracePoint` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `String` | Input text string |

@@ -258,6 +258,20 @@ pub struct KramersKronigResult {
 | `max_abs_residual_pct` | `F64` | 64-bit float |
 | `is_valid` | `Bool` | boolean (`true` / `false`) |
 
+### `RankedCircuit`
+
+Struct `RankedCircuit`.
+
+```shiki
+pub struct RankedCircuit { pub index: Int, pub estimate: Estimate, pub aicc: F64 }
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `index` | `Int` | Zero-based index |
+| `estimate` | `Estimate` | `Estimate` value |
+| `aicc` | `F64` | 64-bit float |
+
 ### `fit_rc`
 
 ```shiki
@@ -458,6 +472,44 @@ pub fn kramers_kronig_check(s: Spectrum, count: Int, threshold_pct: F64, ind: Bo
 | `cap` | `Bool` | Error-bar end-cap half-width in pt (`0.0` for no caps) |
 | `mu_threshold` | `F64` | 64-bit float |
 | `max_rc` | `Int` | integer |
+
+### `rank_circuits`
+
+Compare converged circuits with independent equal-variance Gaussian errors in real and imaginary parts.
+Include the fitted noise variance in k. Fail explicitly rather than drop a candidate.
+
+```shiki
+pub fn rank_circuits(candidates: Array[Circuit], rows: Array[Row]) -> Result[Array[RankedCircuit], String]
+```
+
+- **Call (function):** `eis.rank_circuits(candidates, rows)`
+- **Returns:** `Result[Array[RankedCircuit], String]` — `Ok` with array of `RankedCircuit` value, or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `candidates` | `Array[Circuit]` | array of `Circuit` value |
+| `rows` | `Array[Row]` | array of `Row` value |
+
+### `drt_noise_sigma`
+
+Monte Carlo standard deviations of the DRT coefficients under independent Gaussian
+noise in both impedance components. Frequency grid and regularization remain fixed.
+
+```shiki
+pub fn drt_noise_sigma(s: Spectrum, lambda: F64, count: Int, sigma_ohm: F64, draws: Int, seed: Int) -> Result[Array[F64], String]
+```
+
+- **Call (function):** `eis.drt_noise_sigma(s, lambda, count, sigma_ohm, draws, seed)`
+- **Returns:** `Result[Array[F64], String]` — `Ok` with array of floats (e.g. `[1.0, 2.0]`), or `Err(String)` on failure (unwrap with `?`)
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `s` | `Spectrum` | `Spectrum` value |
+| `lambda` | `F64` | 64-bit float |
+| `count` | `Int` | integer |
+| `sigma_ohm` | `F64` | 64-bit float |
+| `draws` | `Int` | integer |
+| `seed` | `Int` | Deterministic RNG seed |
 
 ## `Circuit`
 
