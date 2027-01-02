@@ -3,7 +3,7 @@ title: 最初の計算
 description: 使うパッケージだけを登録し、回折線の幅から結晶子サイズを見積もる手順と、式の基本構文・型の読み方を紹介します。
 ---
 
-[式の CLI](https://ks250206.github.io/shiki-lang/guide/start/) の 0.14.0 以降を用意します。
+[式の CLI](https://ks250206.github.io/shiki-lang/guide/start/) の 0.15.2 以降を用意します。
 
 ```sh
 shiki new demo

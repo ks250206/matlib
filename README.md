@@ -6,7 +6,7 @@ Shiki（式）で実験データを解析し、材料の構造や物性を計算
 
 ## 最初の計算
 
-[Shiki CLI 0.14.0](https://github.com/ks250206/shiki-lang/releases/tag/v0.14.0)（Edition 2026）と Git を使います。`matlib` を使っているアプリは、[名前の変更](#matlib-から移行する)の手順で更新してください。
+[Shiki CLI 0.15.2](https://github.com/ks250206/shiki-lang/releases/tag/v0.15.2)（Edition 2026）と Git を使います。`matlib` を使っているアプリは、[名前の変更](#matlib-から移行する)の手順で更新してください。
 
 ```sh
 shiki new demo

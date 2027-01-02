@@ -3,7 +3,7 @@ title: First calculation
 description: Install Zairyo, estimate crystallite size from a diffraction peak, and learn the core Shiki types used across the API reference.
 ---
 
-Use the [Shiki CLI](https://ks250206.github.io/shiki-lang/en/guide/start/) version 0.14.0 or later.
+Use the [Shiki CLI](https://ks250206.github.io/shiki-lang/en/guide/start/) version 0.15.2 or later.
 
 ```sh
 shiki new demo
